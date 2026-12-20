@@ -3,410 +3,642 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coach Studio &amp; CMS Admin | Rashi Dhingra</title>
+  <title>Coach Studio &amp; Admin Workspace | Rashi Dhingra</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/webp" href="assets/5294.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="texture-grain">
-  <header class="site-header" id="siteHeader">
-    <div class="container header-inner">
-      <a href="index.html" class="brand-lockup" aria-label="Rashi Dhingra Home">
+<body class="studio-body">
+  <!-- Studio Sign-In Gate -->
+  <section class="studio-login-screen" id="adminLoginView">
+    <div class="studio-login-card">
+      <div class="studio-login-brand">
         <img src="assets/brand-logo.webp" alt="The Rashi Dhingra" class="brand-logo-img" />
-      </a>
-      <nav class="main-nav" aria-label="Primary Navigation">
-        <a href="index.html">Live Site</a>
-        <a href="booking.html">Booking Page</a>
-        <a href="blog.html">Blog</a>
+        <div>
+          <strong>RASHI DHINGRA</strong>
+          <span>Coach Admin Workspace</span>
+        </div>
+      </div>
+
+      <span class="eyebrow">PRIVATE STUDIO ACCESS</span>
+      <h1 class="studio-login-title">Sign In to Your Practice Studio</h1>
+      <p class="small-muted">
+        Manage appointments, 4-day confirmations, consultation links, private coach notes, client payments, blogs, pages, and SEO.
+      </p>
+
+      <div class="demo-cred-box">
+        <strong>Coach Account:</strong>
+        <span><code>hello@therashidhingra.com</code> &bull; <code>RashiCoach@2026</code></span>
+        <button type="button" class="btn-outline btn-sm" id="fillDemoAdminBtn">Fill Coach Credentials</button>
+      </div>
+
+      <form id="adminLoginForm" class="form-stack">
+        <div class="field">
+          <label for="adminEmail">Coach Email</label>
+          <input type="email" id="adminEmail" required placeholder="hello@therashidhingra.com" />
+        </div>
+        <div class="field">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" required placeholder="Enter coach password" />
+        </div>
+        <div id="adminLoginError" class="form-feedback error" hidden></div>
+        <button type="submit" class="btn-gold btn-shimmer">Enter Coach Studio</button>
+      </form>
+
+      <div class="studio-login-footer">
+        <a href="index.html">&larr; Back to Live Website</a>
         <a href="portal.html">Client Portal</a>
-        <a href="admin.html" class="active">Coach Studio</a>
-      </nav>
-      <div class="header-actions" id="adminHeaderActions" hidden>
-        <button type="button" class="btn-outline btn-sm" id="adminExportBtn">Export Backup JSON</button>
-        <button type="button" class="btn-gold btn-sm" id="adminLogoutBtn">Sign Out</button>
       </div>
     </div>
-  </header>
+  </section>
 
-  <main>
-    <!-- Admin Sign In -->
-    <section class="section-ivory" id="adminLoginView">
-      <div class="container admin-login-wrap">
-        <div class="portal-card auth-card">
-          <span class="eyebrow">COACH &amp; CMS ADMIN STUDIO</span>
-          <h1 class="portal-card-title">Rashi Dhingra Management Console</h1>
-          <p class="small-muted">
-            Sign in to approve bookings (4-day workflow), manage meeting links, review private coach notes, publish blogs/pages, and control SEO &amp; sitemaps.
-          </p>
-          <div class="demo-cred-box">
-            <strong>Default Coach Login:</strong>
-            <span><code>hello@therashidhingra.com</code> &bull; <code>RashiCoach@2026</code></span>
-            <button type="button" class="btn-outline btn-sm" id="fillDemoAdminBtn">Fill Coach Credentials</button>
+  <!-- Full-Screen SaaS Coach Workspace -->
+  <div class="studio-shell" id="adminWorkspaceView" hidden>
+    <!-- Mobile Top Bar -->
+    <div class="studio-mobile-bar">
+      <button type="button" class="studio-burger" id="studioMobileOpen" aria-label="Open Studio Navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="studio-mobile-brand">
+        <img src="assets/brand-logo.webp" alt="Rashi Dhingra" />
+        <strong>Studio Workspace</strong>
+      </div>
+      <button type="button" class="studio-sync-pill" id="mobileSyncBtn">Sync</button>
+    </div>
+
+    <div class="studio-sidebar-backdrop" id="studioSidebarBackdrop" hidden></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside class="studio-sidebar" id="studioSidebar">
+      <div class="studio-brand-head">
+        <a href="index.html" class="studio-brand-link">
+          <img src="assets/brand-logo.webp" alt="The Rashi Dhingra" class="studio-logo-img" />
+          <div>
+            <strong>RASHI DHINGRA</strong>
+            <span>Coach Workspace</span>
           </div>
-          <form id="adminLoginForm" class="form-stack">
-            <div class="field">
-              <label for="adminEmail">Coach Email</label>
-              <input type="email" id="adminEmail" required placeholder="hello@therashidhingra.com" />
+        </a>
+        <button type="button" class="studio-sidebar-close" id="studioMobileClose" aria-label="Close menu">&times;</button>
+      </div>
+
+      <div class="studio-role-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.8C8 19.2 5 15.5 5 11V6l7-3z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg>
+        <div>
+          <small>COACH ADMIN</small>
+          <strong id="sidebarAdminName">Rashi Dhingra</strong>
+        </div>
+      </div>
+
+      <nav class="studio-nav" aria-label="Coach Studio Sections">
+        <div class="studio-nav-section">
+          <span class="studio-nav-heading">WORKSPACE</span>
+          <button type="button" class="studio-nav-item active" data-admin-tab="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Home</span>
+          </button>
+          <button type="button" class="studio-nav-item" data-admin-tab="clients">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            <span>Clients</span>
+          </button>
+          <button type="button" class="studio-nav-item" data-admin-tab="appointments">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>Appointments</span>
+            <em class="nav-count-badge" id="navPendingBadge" hidden>0</em>
+          </button>
+          <button type="button" class="studio-nav-item" data-admin-tab="schedule">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Schedule &amp; Forms</span>
+          </button>
+        </div>
+
+        <div class="studio-nav-section">
+          <span class="studio-nav-heading">OPERATIONS</span>
+          <button type="button" class="studio-nav-item" data-admin-tab="leads">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            <span>Leads &amp; Inquiries</span>
+            <em class="nav-count-badge" id="navLeadsBadge" hidden>0</em>
+          </button>
+          <button type="button" class="studio-nav-item" data-admin-tab="payments">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            <span>Payments</span>
+          </button>
+        </div>
+
+        <div class="studio-nav-section">
+          <span class="studio-nav-heading">WEBSITE &amp; SEO</span>
+          <button type="button" class="studio-nav-item" data-admin-tab="blogs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+            <span>Blog Posts</span>
+          </button>
+          <button type="button" class="studio-nav-item" data-admin-tab="pages">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <span>CMS Pages</span>
+          </button>
+          <button type="button" class="studio-nav-item" data-admin-tab="seo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <span>SEO &amp; Sitemap</span>
+          </button>
+          <button type="button" class="studio-nav-item" data-admin-tab="media">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Media Library</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="studio-sidebar-foot">
+        <div class="studio-foot-status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span>4-Day Alerts: <strong id="footAlertState">On</strong></span>
+        </div>
+        <button type="button" class="studio-foot-btn" id="adminExportBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export Backup JSON</span>
+        </button>
+        <a href="index.html" class="studio-foot-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>Back to Website</span>
+        </a>
+        <button type="button" class="studio-foot-btn danger" id="adminLogoutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Studio Canvas -->
+    <main class="studio-main">
+      <!-- Top "Today's Pulse" Bar -->
+      <div class="pulse-bar">
+        <div class="pulse-bar-left">
+          <span class="pulse-label">Today's Pulse</span>
+          <span class="pulse-date" id="pulseDatePill">20 Dec</span>
+        </div>
+        <div class="pulse-track">
+          <span class="pulse-time">10:00 AM</span>
+          <div class="pulse-center-pill">
+            <div class="pulse-avatars" id="pulseAvatars"></div>
+            <span id="pulseSummaryText">0 Approved &bull; 0 Pending</span>
+          </div>
+          <span class="pulse-time">06:00 PM</span>
+        </div>
+        <button type="button" class="pulse-go-btn" id="pulseJumpAppts" aria-label="Jump to Appointments">&rarr;</button>
+      </div>
+
+      <!-- Studio Title + Quick Dropdown + Big Live Metrics -->
+      <header class="studio-hero-header">
+        <div class="studio-title-wrap">
+          <h1 class="studio-wordmark">STUDI<span class="wordmark-dot">O</span></h1>
+          <div class="quick-menu-wrap">
+            <button type="button" class="studio-quick-btn" id="studioQuickBtn">+ Quick &#9662;</button>
+            <div class="quick-dropdown" id="studioQuickMenu" hidden>
+              <button type="button" data-quick-tab="appointments">Review Pending Bookings</button>
+              <button type="button" data-quick-tab="blogs">Write New Blog Post</button>
+              <button type="button" data-quick-tab="pages">Create New CMS Page</button>
+              <button type="button" data-quick-tab="schedule">Edit Slots &amp; Blocked Dates</button>
+              <a href="booking.html" target="_blank">Preview Booking Calendar &nearr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-big-stats" id="studioBigStats">
+          <div class="big-stat-item">
+            <strong id="statUpcomingNum">0</strong>
+            <div class="big-stat-labels">
+              <span>Approved</span>
+              <small class="tone-green" id="statClientsSub">/ 0 clients</small>
+            </div>
+          </div>
+          <div class="big-stat-item">
+            <strong id="statRevenueNum">&#8377;0</strong>
+            <div class="big-stat-labels">
+              <span>Collected</span>
+              <small class="tone-warn" id="statUnpaidSub">0 unpaid</small>
+            </div>
+          </div>
+          <div class="big-stat-item">
+            <strong id="statPendingNum">0</strong>
+            <div class="big-stat-labels">
+              <span>Pending</span>
+              <small class="tone-gold" id="statWindowSub">0 in 4-day window</small>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- TAB 1: HOME OVERVIEW (Matches Reference Layout in Antique Gold) -->
+      <section id="adminTabOverview" class="studio-panel">
+        <div class="studio-filter-strip">
+          <span class="strip-label">Session Snapshot:</span>
+          <button type="button" class="filter-pill active" data-ov-filter="all">All Bookings (<span id="ovCountAll">0</span>)</button>
+          <button type="button" class="filter-pill" data-ov-filter="window">Within 4-Day Window (<span id="ovCountWin">0</span>)</button>
+          <button type="button" class="filter-pill" data-ov-filter="unpaid">Unpaid (<span id="ovCountUnpaid">0</span>)</button>
+          <span class="filter-date-tag" id="ovTodayTag">Live Neon Sync</span>
+        </div>
+
+        <div class="studio-section-bar">
+          <div class="studio-section-title">
+            <h2>Active Sessions &amp; Clients</h2>
+            <span class="muted-count" id="ovMembersLabel">0 records</span>
+            <button type="button" class="inline-text-link" data-jump-tab="appointments">Manage All Bookings &rarr;</button>
+          </div>
+          <div class="studio-search-controls">
+            <div class="studio-search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="search" id="ovSearchInput" placeholder="Find client or booking..." />
+            </div>
+            <div class="studio-chip-group" id="ovStatusChips">
+              <button type="button" class="chip active" data-status="all">All</button>
+              <button type="button" class="chip" data-status="Pending">Pending</button>
+              <button type="button" class="chip" data-status="Approved">Approved</button>
+              <button type="button" class="chip" data-status="Completed">Completed</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-cards-grid" id="ovSessionCardsGrid"></div>
+
+        <div class="studio-section-bar modules-bar">
+          <div class="studio-section-title">
+            <h2>Studio Modules</h2>
+            <span class="muted-count">Quick access</span>
+          </div>
+          <button type="button" class="studio-sync-pill" id="refreshAdminBtn">&#8635; Sync</button>
+        </div>
+
+        <div class="studio-modules-bento">
+          <button type="button" class="bento-card bento-gold" data-jump-tab="appointments">
+            <div>
+              <span class="bento-eyebrow">FOUR-DAY WORKFLOW</span>
+              <h3>Appointments &amp; Meeting Links</h3>
+              <p id="bentoApptsDesc">Review requests, send meeting links, and write private coach notes.</p>
+            </div>
+            <span class="bento-cta">Open Queue &rarr;</span>
+          </button>
+
+          <button type="button" class="bento-card bento-espresso" data-jump-tab="blogs">
+            <div>
+              <span class="bento-eyebrow">GROWITBUDDY CMS</span>
+              <h3>Blog Posts &amp; Live SEO</h3>
+              <p id="bentoBlogsDesc">Publish calm coaching insights and analyze SEO readability scores.</p>
+            </div>
+            <span class="bento-cta">Open Blog Studio &rarr;</span>
+          </button>
+
+          <button type="button" class="bento-card bento-ivory" data-jump-tab="leads">
+            <div>
+              <span class="bento-eyebrow">CLIENT PIPELINE</span>
+              <h3>Leads &amp; Clarity Checks</h3>
+              <p id="bentoLeadsDesc">Track contact messages, clarity quizzes, and newsletter signups.</p>
+            </div>
+            <span class="bento-cta">Review Leads &rarr;</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: APPOINTMENTS & 4-DAY REVIEW -->
+      <section id="adminTabAppointments" class="studio-panel" hidden>
+        <div class="panel-header-row">
+          <div>
+            <span class="eyebrow">BOOKINGS &amp; FOUR-DAY APPROVAL</span>
+            <h2 class="panel-heading">Appointments Queue</h2>
+          </div>
+          <div class="studio-chip-group" id="apptFilterChips">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="Pending">Pending</button>
+            <button type="button" class="chip" data-filter="window">Within 4-Day Window</button>
+            <button type="button" class="chip" data-filter="Approved">Approved</button>
+            <button type="button" class="chip" data-filter="Completed">Completed</button>
+          </div>
+        </div>
+        <div class="studio-cards-grid" id="adminAppointmentsList"></div>
+      </section>
+
+      <!-- TAB 3: CLIENTS DIRECTORY -->
+      <section id="adminTabClients" class="studio-panel" hidden>
+        <div class="panel-header-row">
+          <div>
+            <span class="eyebrow">CLIENT DIRECTORY</span>
+            <h2 class="panel-heading">Registered Clients &amp; Customer IDs</h2>
+          </div>
+        </div>
+        <div class="studio-surface-card">
+          <div class="table-responsive">
+            <table class="admin-table" id="adminClientsTable">
+              <thead>
+                <tr>
+                  <th>Customer ID</th>
+                  <th>Client</th>
+                  <th>Contact</th>
+                  <th>City</th>
+                  <th>Sessions</th>
+                  <th>Goals Summary</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SCHEDULE & PRE-SESSION FORM BUILDER -->
+      <section id="adminTabSchedule" class="studio-panel" hidden>
+        <div class="studio-surface-card">
+          <span class="eyebrow">CALENDAR &amp; INTAKE</span>
+          <h2 class="panel-heading">Coach Availability, 4-Day Window &amp; Questionnaire</h2>
+          <form id="adminScheduleForm" class="form-stack">
+            <div class="field-row-2">
+              <div class="field">
+                <label for="schedWindowDays">Approval Window (Days Before Session)</label>
+                <input type="number" id="schedWindowDays" min="1" max="14" value="4" />
+              </div>
+              <div class="field">
+                <label for="schedBlockedDates">Blocked Dates (comma-separated YYYY-MM-DD)</label>
+                <input type="text" id="schedBlockedDates" placeholder="2026-12-25, 2026-12-31" />
+              </div>
             </div>
             <div class="field">
-              <label for="adminPassword">Password</label>
-              <input type="password" id="adminPassword" required placeholder="Enter coach password" />
+              <label>Weekly Available Time Slots (comma-separated per day)</label>
+              <div class="weekly-slots-grid" id="weeklySlotsInputs"></div>
             </div>
-            <div id="adminLoginError" class="form-feedback error" hidden></div>
-            <button type="submit" class="btn-gold btn-shimmer">Open Coach Studio</button>
+            <div class="field">
+              <label for="schedQuestionnaireLines">Pre-Session Questionnaire Prompts (one label per line)</label>
+              <textarea id="schedQuestionnaireLines" rows="5"></textarea>
+            </div>
+            <div id="schedSaveStatus" class="form-feedback" hidden></div>
+            <button type="submit" class="btn-gold">Save Schedule &amp; Form Config</button>
           </form>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Authenticated Admin Workspace -->
-    <section class="section-white" id="adminWorkspaceView" hidden>
-      <div class="container admin-shell">
-        <aside class="admin-sidebar">
-          <div class="admin-nav-group">
-            <span class="admin-nav-label">Coaching Practice</span>
-            <button type="button" class="admin-nav-btn active" data-admin-tab="overview">Overview &amp; KPIs</button>
-            <button type="button" class="admin-nav-btn" data-admin-tab="appointments">Appointments &amp; 4-Day Review</button>
-            <button type="button" class="admin-nav-btn" data-admin-tab="clients">Client Directory</button>
-            <button type="button" class="admin-nav-btn" data-admin-tab="schedule">Schedule &amp; Form Fields</button>
-            <button type="button" class="admin-nav-btn" data-admin-tab="leads">Leads CRM</button>
+      <!-- TAB 5: LEADS CRM -->
+      <section id="adminTabLeads" class="studio-panel" hidden>
+        <div class="panel-header-row">
+          <div>
+            <span class="eyebrow">LEADS CRM</span>
+            <h2 class="panel-heading">Contact, Clarity Check &amp; Newsletter Leads</h2>
           </div>
-          <div class="admin-nav-group">
-            <span class="admin-nav-label">GrowitBuddy CMS &amp; SEO</span>
-            <button type="button" class="admin-nav-btn" data-admin-tab="blogs">Blog CMS &amp; SEO Score</button>
-            <button type="button" class="admin-nav-btn" data-admin-tab="pages">Pages Builder (Add Page)</button>
-            <button type="button" class="admin-nav-btn" data-admin-tab="seo">SEO &amp; Sitemap Console</button>
-            <button type="button" class="admin-nav-btn" data-admin-tab="media">Media Library</button>
-          </div>
-        </aside>
+        </div>
+        <div id="adminLeadsList" class="admin-list-stack"></div>
+      </section>
 
-        <div class="admin-content">
-          <!-- 1. Overview -->
-          <div id="adminTabOverview" class="admin-panel">
+      <!-- TAB 6: PAYMENTS LEDGER -->
+      <section id="adminTabPayments" class="studio-panel" hidden>
+        <div class="panel-header-row">
+          <div>
+            <span class="eyebrow">BILLING &amp; INVOICES</span>
+            <h2 class="panel-heading">Customer Session Payments</h2>
+          </div>
+        </div>
+        <div class="studio-surface-card">
+          <div class="table-responsive">
+            <table class="admin-table" id="adminPaymentsTable">
+              <thead>
+                <tr>
+                  <th>Booking</th>
+                  <th>Client</th>
+                  <th>Package</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Reference / Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: BLOG CMS & SEO SCORE -->
+      <section id="adminTabBlogs" class="studio-panel" hidden>
+        <div class="cms-split-grid">
+          <div class="studio-surface-card">
             <div class="portal-card-head">
-              <div>
-                <span class="eyebrow">PRACTICE OVERVIEW</span>
-                <h2 class="portal-card-title">Live Studio Metrics</h2>
-              </div>
-              <button type="button" class="btn-outline btn-sm" id="refreshAdminBtn">Refresh Data</button>
+              <h2 class="panel-heading" id="blogFormHeading">Write or Edit Blog Post</h2>
+              <button type="button" class="btn-outline btn-sm" id="newBlogBtn">+ New Article</button>
             </div>
-            <div class="kpi-strip" id="adminKpiStrip"></div>
-          </div>
-
-          <!-- 2. Appointments & 4-Day Approval Workflow -->
-          <div id="adminTabAppointments" class="admin-panel" hidden>
-            <div class="portal-card-head">
-              <div>
-                <span class="eyebrow">BOOKINGS &amp; 4-DAY WORKFLOW</span>
-                <h2 class="portal-card-title">Manage Appointments, Links &amp; Coach Notes</h2>
+            <form id="adminBlogForm" class="form-stack">
+              <input type="hidden" id="blogId" />
+              <div class="field">
+                <label for="blogTitle">Article Title</label>
+                <input type="text" id="blogTitle" required placeholder="Clear, relatable article title" />
               </div>
-              <div class="filter-chips" id="apptFilterChips">
-                <button type="button" class="chip active" data-filter="all">All</button>
-                <button type="button" class="chip" data-filter="Pending">Pending</button>
-                <button type="button" class="chip" data-filter="window">Within 4-Day Window</button>
-                <button type="button" class="chip" data-filter="Approved">Approved</button>
-                <button type="button" class="chip" data-filter="Completed">Completed</button>
-              </div>
-            </div>
-            <div id="adminAppointmentsList" class="admin-list-stack"></div>
-          </div>
-
-          <!-- 3. Clients Directory -->
-          <div id="adminTabClients" class="admin-panel" hidden>
-            <div class="portal-card-head">
-              <div>
-                <span class="eyebrow">CLIENT RECORDS</span>
-                <h2 class="portal-card-title">Registered Clients &amp; Customer IDs</h2>
-              </div>
-            </div>
-            <div class="table-responsive">
-              <table class="admin-table" id="adminClientsTable">
-                <thead>
-                  <tr>
-                    <th>Customer ID</th>
-                    <th>Name</th>
-                    <th>Contact</th>
-                    <th>City</th>
-                    <th>Bookings</th>
-                    <th>Goals Summary</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- 4. Schedule & Questionnaire Builder -->
-          <div id="adminTabSchedule" class="admin-panel" hidden>
-            <div class="portal-card">
-              <span class="eyebrow">CALENDAR &amp; INTAKE</span>
-              <h2 class="portal-card-title">Coach Availability, 4-Day Window &amp; Questionnaire</h2>
-              <form id="adminScheduleForm" class="form-stack">
-                <div class="field-row-2">
-                  <div class="field">
-                    <label for="schedWindowDays">Approval Window (Days Before Session)</label>
-                    <input type="number" id="schedWindowDays" min="1" max="14" value="4" />
-                  </div>
-                  <div class="field">
-                    <label for="schedBlockedDates">Blocked Dates (comma-separated YYYY-MM-DD)</label>
-                    <input type="text" id="schedBlockedDates" placeholder="2026-12-25, 2026-12-31" />
-                  </div>
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="blogSlug">URL Slug</label>
+                  <input type="text" id="blogSlug" placeholder="auto-from-title" />
                 </div>
                 <div class="field">
-                  <label>Weekly Available Time Slots (comma-separated per day)</label>
-                  <div class="weekly-slots-grid" id="weeklySlotsInputs"></div>
+                  <label for="blogCategory">Category</label>
+                  <input type="text" id="blogCategory" value="Life Clarity" />
+                </div>
+              </div>
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="blogStatus">Publish Status</label>
+                  <select id="blogStatus">
+                    <option value="published">Published (Live on Site &amp; Sitemap)</option>
+                    <option value="draft">Draft (Hidden)</option>
+                  </select>
                 </div>
                 <div class="field">
-                  <label for="schedQuestionnaireJson">Pre-Session Questionnaire Prompts (one label per line)</label>
-                  <textarea id="schedQuestionnaireLines" rows="5"></textarea>
+                  <label for="blogFocusKw">Focus SEO Keyword</label>
+                  <input type="text" id="blogFocusKw" placeholder="e.g., boundaries at work" />
                 </div>
-                <div id="schedSaveStatus" class="form-feedback" hidden></div>
-                <button type="submit" class="btn-gold">Save Schedule &amp; Form Config</button>
-              </form>
-            </div>
+              </div>
+              <div class="field">
+                <label for="blogExcerpt">Short Summary / Excerpt</label>
+                <textarea id="blogExcerpt" rows="2"></textarea>
+              </div>
+              <div class="field">
+                <label for="blogContent">Article Body (HTML supported)</label>
+                <textarea id="blogContent" rows="7"></textarea>
+              </div>
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="blogSeoTitle">SEO Title (35 to 65 chars)</label>
+                  <input type="text" id="blogSeoTitle" />
+                </div>
+                <div class="field">
+                  <label for="blogOgImage">Featured Image URL</label>
+                  <input type="text" id="blogOgImage" value="assets/4673.webp" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="blogSeoDesc">Meta Description (120 to 165 chars)</label>
+                <textarea id="blogSeoDesc" rows="2"></textarea>
+              </div>
+              <div id="blogSaveStatus" class="form-feedback" hidden></div>
+              <div class="btn-group">
+                <button type="submit" class="btn-gold">Save &amp; Publish Article</button>
+                <button type="button" class="btn-outline" id="analyzeBlogSeoBtn">Run Live SEO Check</button>
+              </div>
+            </form>
           </div>
 
-          <!-- 5. Leads CRM -->
-          <div id="adminTabLeads" class="admin-panel" hidden>
-            <div class="portal-card-head">
-              <div>
-                <span class="eyebrow">LEADS CRM</span>
-                <h2 class="portal-card-title">Contact, Clarity Check &amp; Newsletter Leads</h2>
-              </div>
+          <div class="cms-side-col">
+            <div class="studio-surface-card">
+              <span class="eyebrow">SEO ANALYZER</span>
+              <h3 class="portal-card-title">Live SEO Score: <span id="seoScoreValue">--</span>/100</h3>
+              <div id="seoChecksList" class="seo-checks-list"></div>
             </div>
-            <div id="adminLeadsList" class="admin-list-stack"></div>
-          </div>
-
-          <!-- 6. Blog CMS & SEO Analyzer (GrowitBuddy) -->
-          <div id="adminTabBlogs" class="admin-panel" hidden>
-            <div class="cms-split-grid">
-              <div class="portal-card">
-                <div class="portal-card-head">
-                  <h2 class="portal-card-title" id="blogFormHeading">Write or Edit Blog Post</h2>
-                  <button type="button" class="btn-outline btn-sm" id="newBlogBtn">+ New Article</button>
-                </div>
-                <form id="adminBlogForm" class="form-stack">
-                  <input type="hidden" id="blogId" />
-                  <div class="field">
-                    <label for="blogTitle">Article Title</label>
-                    <input type="text" id="blogTitle" required placeholder="Clear, relatable article title" />
-                  </div>
-                  <div class="field-row-2">
-                    <div class="field">
-                      <label for="blogSlug">URL Slug</label>
-                      <input type="text" id="blogSlug" placeholder="auto-from-title" />
-                    </div>
-                    <div class="field">
-                      <label for="blogCategory">Category</label>
-                      <input type="text" id="blogCategory" value="Life Clarity" />
-                    </div>
-                  </div>
-                  <div class="field-row-2">
-                    <div class="field">
-                      <label for="blogStatus">Publish Status</label>
-                      <select id="blogStatus">
-                        <option value="published">Published (Live on Site &amp; Sitemap)</option>
-                        <option value="draft">Draft (Hidden)</option>
-                      </select>
-                    </div>
-                    <div class="field">
-                      <label for="blogFocusKw">Focus SEO Keyword</label>
-                      <input type="text" id="blogFocusKw" placeholder="e.g., boundaries at work" />
-                    </div>
-                  </div>
-                  <div class="field">
-                    <label for="blogExcerpt">Short Summary / Excerpt</label>
-                    <textarea id="blogExcerpt" rows="2"></textarea>
-                  </div>
-                  <div class="field">
-                    <label for="blogContent">Article Body (HTML or Paragraphs with &lt;h2&gt;, &lt;p&gt;)</label>
-                    <textarea id="blogContent" rows="7"></textarea>
-                  </div>
-                  <div class="field-row-2">
-                    <div class="field">
-                      <label for="blogSeoTitle">SEO Title (35 to 65 chars)</label>
-                      <input type="text" id="blogSeoTitle" />
-                    </div>
-                    <div class="field">
-                      <label for="blogOgImage">Featured Image URL</label>
-                      <input type="text" id="blogOgImage" value="assets/4673.webp" />
-                    </div>
-                  </div>
-                  <div class="field">
-                    <label for="blogSeoDesc">Meta Description (120 to 165 chars)</label>
-                    <textarea id="blogSeoDesc" rows="2"></textarea>
-                  </div>
-                  <div id="blogSaveStatus" class="form-feedback" hidden></div>
-                  <div class="btn-group">
-                    <button type="submit" class="btn-gold">Save &amp; Publish Article</button>
-                    <button type="button" class="btn-outline" id="analyzeBlogSeoBtn">Run Live SEO Check</button>
-                  </div>
-                </form>
-              </div>
-
-              <div class="cms-side-col">
-                <div class="portal-card">
-                  <span class="eyebrow">SEO ANALYZER</span>
-                  <h3 class="portal-card-title">Live SEO Score: <span id="seoScoreValue">--</span>/100</h3>
-                  <div id="seoChecksList" class="seo-checks-list"></div>
-                </div>
-                <div class="portal-card">
-                  <span class="eyebrow">EXISTING ARTICLES</span>
-                  <div id="adminBlogList" class="compact-list"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 7. Pages Builder (Add New Page) -->
-          <div id="adminTabPages" class="admin-panel" hidden>
-            <div class="cms-split-grid">
-              <div class="portal-card">
-                <div class="portal-card-head">
-                  <h2 class="portal-card-title">Create or Edit Dynamic Page</h2>
-                  <button type="button" class="btn-outline btn-sm" id="newPageBtn">+ New Page</button>
-                </div>
-                <form id="adminPageForm" class="form-stack">
-                  <input type="hidden" id="cmsPageId" />
-                  <div class="field">
-                    <label for="cmsPageTitle">Page Title</label>
-                    <input type="text" id="cmsPageTitle" required placeholder="e.g., Group Workshops" />
-                  </div>
-                  <div class="field-row-2">
-                    <div class="field">
-                      <label for="cmsPageSlug">URL Slug (accessible at /p/slug)</label>
-                      <input type="text" id="cmsPageSlug" placeholder="group-workshops" />
-                    </div>
-                    <div class="field">
-                      <label for="cmsPageStatus">Status</label>
-                      <select id="cmsPageStatus">
-                        <option value="published">Published</option>
-                        <option value="draft">Draft</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="field">
-                    <label for="cmsPageSubtitle">Page Hero Subtitle</label>
-                    <input type="text" id="cmsPageSubtitle" placeholder="Short intro shown under the title" />
-                  </div>
-                  <div class="field">
-                    <label for="cmsPageContent">Page Content (HTML supported)</label>
-                    <textarea id="cmsPageContent" rows="7" placeholder="<h2>Section Heading</h2><p>Your content...</p>"></textarea>
-                  </div>
-                  <div class="field-row-2">
-                    <div class="field">
-                      <label for="cmsPageSeoTitle">SEO Title</label>
-                      <input type="text" id="cmsPageSeoTitle" />
-                    </div>
-                    <div class="field">
-                      <label class="checkbox-inline">
-                        <input type="checkbox" id="cmsPageShowNav" />
-                        <span>Add link to site Top Navigation</span>
-                      </label>
-                    </div>
-                  </div>
-                  <div class="field">
-                    <label for="cmsPageSeoDesc">SEO Meta Description</label>
-                    <textarea id="cmsPageSeoDesc" rows="2"></textarea>
-                  </div>
-                  <div id="cmsPageStatusMsg" class="form-feedback" hidden></div>
-                  <button type="submit" class="btn-gold">Save &amp; Publish Page</button>
-                </form>
-              </div>
-              <div class="portal-card">
-                <span class="eyebrow">PUBLISHED &amp; DRAFT PAGES</span>
-                <div id="adminPagesList" class="compact-list"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 8. SEO & Sitemap Console -->
-          <div id="adminTabSeo" class="admin-panel" hidden>
-            <div class="portal-card">
-              <div class="portal-card-head">
-                <div>
-                  <span class="eyebrow">GROWITBUDDY SEO ENGINE</span>
-                  <h2 class="portal-card-title">Global Indexing, Sitemap &amp; SERP Preview</h2>
-                </div>
-                <div class="btn-group">
-                  <a href="/sitemap.xml" target="_blank" class="btn-outline btn-sm">View sitemap.xml</a>
-                  <a href="/robots.txt" target="_blank" class="btn-outline btn-sm">View robots.txt</a>
-                </div>
-              </div>
-              <div class="seo-global-bar">
-                <label class="checkbox-inline">
-                  <input type="checkbox" id="globalIndexableChk" />
-                  <span><strong>Allow Search Engine Indexing</strong> (when off, robots.txt blocks all crawlers and sitemap clears)</span>
-                </label>
-                <button type="button" class="btn-gold btn-sm" id="saveGlobalSeoBtn">Save Global SEO</button>
-              </div>
-
-              <div class="cms-split-grid">
-                <form id="pageSeoEditForm" class="form-stack">
-                  <div class="field">
-                    <label for="seoPageSelect">Select Page to Configure</label>
-                    <select id="seoPageSelect"></select>
-                  </div>
-                  <div class="field">
-                    <label for="seoEditTitle">Meta Title (<span id="seoTitleCount">0</span>/60 recommended)</label>
-                    <input type="text" id="seoEditTitle" />
-                  </div>
-                  <div class="field">
-                    <label for="seoEditDesc">Meta Description (<span id="seoDescCount">0</span>/160 recommended)</label>
-                    <textarea id="seoEditDesc" rows="3"></textarea>
-                  </div>
-                  <div class="field-row-2">
-                    <label class="checkbox-inline"><input type="checkbox" id="seoEditIndex" checked /> <span>Allow Index (robots)</span></label>
-                    <label class="checkbox-inline"><input type="checkbox" id="seoEditSitemap" checked /> <span>Include in sitemap.xml</span></label>
-                  </div>
-                  <div id="pageSeoStatusMsg" class="form-feedback" hidden></div>
-                  <button type="submit" class="btn-gold">Save Page SEO</button>
-                </form>
-
-                <div class="serp-preview-card">
-                  <span class="eyebrow">GOOGLE SERP PREVIEW</span>
-                  <div class="serp-url" id="serpPreviewUrl">https://therashidhingra.com/</div>
-                  <div class="serp-title" id="serpPreviewTitle">Page SEO Title</div>
-                  <div class="serp-desc" id="serpPreviewDesc">Meta description preview will appear here.</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 9. Media Library -->
-          <div id="adminTabMedia" class="admin-panel" hidden>
-            <div class="portal-card">
-              <div class="portal-card-head">
-                <div>
-                  <span class="eyebrow">MEDIA LIBRARY</span>
-                  <h2 class="portal-card-title">Upload &amp; Reuse Website Images</h2>
-                </div>
-              </div>
-              <form id="mediaUploadForm" class="media-upload-row">
-                <input type="file" id="mediaFileInput" accept="image/*" required />
-                <input type="text" id="mediaAltInput" placeholder="Image alt text (for SEO)" />
-                <button type="submit" class="btn-gold btn-sm">Upload Image</button>
-              </form>
-              <div id="mediaUploadStatus" class="form-feedback" hidden></div>
-              <div id="adminMediaGrid" class="media-library-grid"></div>
+            <div class="studio-surface-card">
+              <span class="eyebrow">EXISTING ARTICLES</span>
+              <div id="adminBlogList" class="compact-list"></div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <div class="modal-backdrop" id="adminModalBackdrop" hidden>
-    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true">
-      <button type="button" class="modal-close" id="adminModalClose" aria-label="Close dialog">&times;</button>
-      <div class="modal-body" id="adminModalBody"></div>
-    </div>
+      <!-- TAB 8: CMS PAGES BUILDER -->
+      <section id="adminTabPages" class="studio-panel" hidden>
+        <div class="cms-split-grid">
+          <div class="studio-surface-card">
+            <div class="portal-card-head">
+              <h2 class="panel-heading">Create or Edit Dynamic Page</h2>
+              <button type="button" class="btn-outline btn-sm" id="newPageBtn">+ New Page</button>
+            </div>
+            <form id="adminPageForm" class="form-stack">
+              <input type="hidden" id="cmsPageId" />
+              <div class="field">
+                <label for="cmsPageTitle">Page Title</label>
+                <input type="text" id="cmsPageTitle" required placeholder="e.g., Group Workshops" />
+              </div>
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="cmsPageSlug">URL Slug (accessible at /p/slug)</label>
+                  <input type="text" id="cmsPageSlug" placeholder="group-workshops" />
+                </div>
+                <div class="field">
+                  <label for="cmsPageStatus">Status</label>
+                  <select id="cmsPageStatus">
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cmsPageSubtitle">Page Hero Subtitle</label>
+                <input type="text" id="cmsPageSubtitle" placeholder="Short intro shown under the title" />
+              </div>
+              <div class="field">
+                <label for="cmsPageContent">Page Content (HTML supported)</label>
+                <textarea id="cmsPageContent" rows="7" placeholder="<h2>Section Heading</h2><p>Your content...</p>"></textarea>
+              </div>
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="cmsPageSeoTitle">SEO Title</label>
+                  <input type="text" id="cmsPageSeoTitle" />
+                </div>
+                <div class="field">
+                  <label class="checkbox-inline">
+                    <input type="checkbox" id="cmsPageShowNav" />
+                    <span>Add link to site Top Navigation</span>
+                  </label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cmsPageSeoDesc">SEO Meta Description</label>
+                <textarea id="cmsPageSeoDesc" rows="2"></textarea>
+              </div>
+              <div id="cmsPageStatusMsg" class="form-feedback" hidden></div>
+              <button type="submit" class="btn-gold">Save &amp; Publish Page</button>
+            </form>
+          </div>
+          <div class="studio-surface-card">
+            <span class="eyebrow">PUBLISHED &amp; DRAFT PAGES</span>
+            <div id="adminPagesList" class="compact-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: SEO & SITEMAP CONSOLE -->
+      <section id="adminTabSeo" class="studio-panel" hidden>
+        <div class="studio-surface-card">
+          <div class="portal-card-head">
+            <div>
+              <span class="eyebrow">GROWITBUDDY SEO ENGINE</span>
+              <h2 class="panel-heading">Global Indexing, Sitemap &amp; SERP Preview</h2>
+            </div>
+            <div class="btn-group">
+              <a href="/sitemap.xml" target="_blank" class="btn-outline btn-sm">View sitemap.xml</a>
+              <a href="/robots.txt" target="_blank" class="btn-outline btn-sm">View robots.txt</a>
+            </div>
+          </div>
+          <div class="seo-global-bar">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="globalIndexableChk" />
+              <span><strong>Allow Search Engine Indexing</strong> (when off, robots.txt blocks all crawlers and sitemap clears)</span>
+            </label>
+            <button type="button" class="btn-gold btn-sm" id="saveGlobalSeoBtn">Save Global SEO</button>
+          </div>
+
+          <div class="cms-split-grid">
+            <form id="pageSeoEditForm" class="form-stack">
+              <div class="field">
+                <label for="seoPageSelect">Select Page to Configure</label>
+                <select id="seoPageSelect"></select>
+              </div>
+              <div class="field">
+                <label for="seoEditTitle">Meta Title (<span id="seoTitleCount">0</span>/60 recommended)</label>
+                <input type="text" id="seoEditTitle" />
+              </div>
+              <div class="field">
+                <label for="seoEditDesc">Meta Description (<span id="seoDescCount">0</span>/160 recommended)</label>
+                <textarea id="seoEditDesc" rows="3"></textarea>
+              </div>
+              <div class="field-row-2">
+                <label class="checkbox-inline"><input type="checkbox" id="seoEditIndex" checked /> <span>Allow Index (robots)</span></label>
+                <label class="checkbox-inline"><input type="checkbox" id="seoEditSitemap" checked /> <span>Include in sitemap.xml</span></label>
+              </div>
+              <div id="pageSeoStatusMsg" class="form-feedback" hidden></div>
+              <button type="submit" class="btn-gold">Save Page SEO</button>
+            </form>
+
+            <div class="serp-preview-card">
+              <span class="eyebrow">GOOGLE SERP PREVIEW</span>
+              <div class="serp-url" id="serpPreviewUrl">https://therashidhingra.com/</div>
+              <div class="serp-title" id="serpPreviewTitle">Page SEO Title</div>
+              <div class="serp-desc" id="serpPreviewDesc">Meta description preview will appear here.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 10: MEDIA LIBRARY -->
+      <section id="adminTabMedia" class="studio-panel" hidden>
+        <div class="studio-surface-card">
+          <span class="eyebrow">MEDIA LIBRARY</span>
+          <h2 class="panel-heading">Upload &amp; Reuse Website Images</h2>
+          <form id="mediaUploadForm" class="media-upload-row">
+            <input type="file" id="mediaFileInput" accept="image/*" required />
+            <input type="text" id="mediaAltInput" placeholder="Image alt text (for SEO)" />
+            <button type="submit" class="btn-gold btn-sm">Upload Image</button>
+          </form>
+          <div id="mediaUploadStatus" class="form-feedback" hidden></div>
+          <div id="adminMediaGrid" class="media-library-grid"></div>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <script src="script.js"></script>
+  <!-- Slide-Over Session & Coach Notes Inspector Drawer -->
+  <div class="drawer-backdrop" id="apptDrawerBackdrop" hidden>
+    <aside class="studio-inspector-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="inspector-head">
+        <div>
+          <span class="booking-code-tag" id="drawerBookingCode">BK-2026-01</span>
+          <h2 id="drawerTitle">Session Details</h2>
+          <p class="small-muted" id="drawerClientSub"></p>
+        </div>
+        <button type="button" class="studio-drawer-close" id="drawerCloseBtn" aria-label="Close session inspector">&times;</button>
+      </div>
+      <div class="inspector-body" id="drawerBody"></div>
+    </aside>
+  </div>
+
   <script src="js/admin.js"></script>
 </body>
 </html>

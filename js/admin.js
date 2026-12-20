@@ -6,7 +6,6 @@
     token: localStorage.getItem(ADMIN_KEY) || '',
     overview: null,
     appointments: [],
-    apptFilter: 'all',
     clients: [],
     availability: null,
     leads: [],
@@ -14,6 +13,10 @@
     pages: [],
     seo: { globalSeo: { siteIndexable: true }, pages: {} },
     media: [],
+    ovSnapshot: 'all',
+    ovStatus: 'all',
+    ovSearch: '',
+    apptFilter: 'all',
   };
 
   function esc(str) {
@@ -22,6 +25,12 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function initials(name) {
+    const parts = String(name || 'CL').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return (parts[0] || 'CL').slice(0, 2).toUpperCase();
   }
 
   async function api(path, opts = {}) {
@@ -33,6 +42,12 @@
     return data;
   }
 
+  function closeMobileSidebar() {
+    document.getElementById('studioSidebar')?.classList.remove('open');
+    const bd = document.getElementById('studioSidebarBackdrop');
+    if (bd) bd.hidden = true;
+  }
+
   function showTab(tabKey) {
     document.querySelectorAll('[data-admin-tab]').forEach((b) => b.classList.toggle('active', b.dataset.adminTab === tabKey));
     const map = {
@@ -41,28 +56,111 @@
       clients: 'adminTabClients',
       schedule: 'adminTabSchedule',
       leads: 'adminTabLeads',
+      payments: 'adminTabPayments',
       blogs: 'adminTabBlogs',
       pages: 'adminTabPages',
       seo: 'adminTabSeo',
       media: 'adminTabMedia',
     };
     Object.entries(map).forEach(([k, id]) => {
-      document.getElementById(id).hidden = k !== tabKey;
+      const el = document.getElementById(id);
+      if (el) el.hidden = k !== tabKey;
     });
+    closeMobileSidebar();
   }
 
-  function renderOverview() {
+  function statusPillClass(status) {
+    const s = String(status || '').toLowerCase();
+    if (s === 'approved' || s === 'paid') return 'pill-approved';
+    if (s === 'completed') return 'pill-gold';
+    if (s === 'rejected') return 'pill-rejected';
+    return 'pill-pending';
+  }
+
+  function renderPulseAndHeader() {
     const c = state.overview?.counts || {};
-    document.getElementById('adminKpiStrip').innerHTML = `
-      <div class="kpi-box"><span>Total Clients</span><strong>${c.clients || 0}</strong></div>
-      <div class="kpi-box"><span>Pending Approvals</span><strong>${c.pendingApprovals || 0}</strong></div>
-      <div class="kpi-box"><span>Urgent (Within 4-Day Window)</span><strong>${c.within4DaysPending || 0}</strong></div>
-      <div class="kpi-box"><span>Upcoming Approved</span><strong>${c.approvedUpcoming || 0}</strong></div>
-      <div class="kpi-box"><span>Completed Sessions</span><strong>${c.completedSessions || 0}</strong></div>
-      <div class="kpi-box"><span>Paid Revenue (INR)</span><strong>${Number(c.paidRevenue || 0).toLocaleString('en-IN')}</strong></div>
-      <div class="kpi-box"><span>Website Leads</span><strong>${c.leads || 0} (${c.newLeads || 0} new)</strong></div>
-      <div class="kpi-box"><span>CMS Blogs / Pages</span><strong>${c.blogs || 0} / ${c.pages || 0}</strong></div>
-    `;
+    const admin = state.overview?.admin || {};
+    document.getElementById('sidebarAdminName').textContent = admin.name || 'Rashi Dhingra';
+
+    const today = new Date();
+    document.getElementById('pulseDatePill').textContent = today.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+    });
+
+    const avatars = state.clients.slice(0, 4).map((cl) => `<span title="${esc(cl.name)}">${esc(initials(cl.name))}</span>`).join('');
+    document.getElementById('pulseAvatars').innerHTML = avatars || '<span>RD</span>';
+    document.getElementById('pulseSummaryText').textContent = `${c.approvedUpcoming || 0} Approved & ${c.pendingApprovals || 0} Pending`;
+
+    document.getElementById('statUpcomingNum').textContent = c.approvedUpcoming || 0;
+    document.getElementById('statClientsSub').textContent = `/ ${c.clients || 0} clients`;
+    document.getElementById('statRevenueNum').innerHTML = `&#8377;${Number(c.paidRevenue || 0).toLocaleString('en-IN')}`;
+
+    const unpaidCount = state.appointments.filter((a) => a.paymentAmount > 0 && a.paymentStatus !== 'Paid' && a.status !== 'Rejected').length;
+    document.getElementById('statUnpaidSub').textContent = `${unpaidCount} unpaid`;
+    document.getElementById('statPendingNum').textContent = c.pendingApprovals || 0;
+    document.getElementById('statWindowSub').textContent = `${c.within4DaysPending || 0} in 4-day window`;
+
+    const pendingBadge = document.getElementById('navPendingBadge');
+    const pendingTotal = Number(c.pendingApprovals || 0);
+    pendingBadge.textContent = pendingTotal;
+    pendingBadge.hidden = pendingTotal === 0;
+
+    const leadsBadge = document.getElementById('navLeadsBadge');
+    const newLeads = Number(c.newLeads || 0);
+    leadsBadge.textContent = newLeads;
+    leadsBadge.hidden = newLeads === 0;
+
+    document.getElementById('ovCountAll').textContent = state.appointments.length;
+    document.getElementById('ovCountWin').textContent = c.within4DaysPending || 0;
+    document.getElementById('ovCountUnpaid').textContent = unpaidCount;
+
+    document.getElementById('bentoApptsDesc').textContent = `${c.pendingApprovals || 0} awaiting review (${c.within4DaysPending || 0} inside 4-day window).`;
+    document.getElementById('bentoBlogsDesc').textContent = `${c.blogs || 0} articles & ${c.pages || 0} CMS pages synced to sitemap.`;
+    document.getElementById('bentoLeadsDesc').textContent = `${c.leads || 0} total inquiries (${c.newLeads || 0} new awaiting reply).`;
+  }
+
+  function renderSessionCard(a) {
+    return `
+      <button type="button" class="studio-member-card" data-open-appt="${a.id}">
+        <div class="member-card-top">
+          <span class="member-initials">${esc(initials(a.clientName))}</span>
+          <span class="member-arrow">&rarr;</span>
+        </div>
+        <div class="member-card-body">
+          <strong>${esc(a.clientName || a.customerId)}</strong>
+          <span>${esc(a.customerId)} &bull; ${esc(a.packageName)}</span>
+          <small class="member-time-line">${esc(a.appointmentDate)} at ${esc(a.timeSlot)}</small>
+        </div>
+        <div class="member-card-pills">
+          <span class="mini-pill ${statusPillClass(a.status)}">${esc(a.status)}</span>
+          <span class="mini-pill ${a.paymentStatus === 'Paid' ? 'pill-approved' : 'pill-pending'}">${
+            a.paymentAmount === 0 ? 'Free' : esc(a.paymentStatus)
+          }</span>
+        </div>
+      </button>`;
+  }
+
+  function renderOverviewGrid() {
+    const q = state.ovSearch.trim().toLowerCase();
+    const list = state.appointments.filter((a) => {
+      if (state.ovSnapshot === 'window' && !(a.status === 'Pending' && a.approvalWindowOpen)) return false;
+      if (state.ovSnapshot === 'unpaid' && !(a.paymentAmount > 0 && a.paymentStatus !== 'Paid' && a.status !== 'Rejected')) return false;
+      if (state.ovStatus !== 'all' && a.status !== state.ovStatus) return false;
+      if (q) {
+        const hay = `${a.clientName} ${a.customerId} ${a.bookingCode} ${a.packageName}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('ovMembersLabel').textContent = `${list.length} sessions`;
+    const grid = document.getElementById('ovSessionCardsGrid');
+    grid.innerHTML = list.length
+      ? list.map(renderSessionCard).join('')
+      : '<div class="studio-surface-card"><p class="small-muted">No sessions match this filter.</p></div>';
+
+    bindDrawerTriggers(grid);
   }
 
   function renderAppointments() {
@@ -73,105 +171,117 @@
       return a.status === state.apptFilter;
     });
 
-    if (!filtered.length) {
-      wrap.innerHTML = '<div class="portal-card"><p>No appointments match this filter.</p></div>';
-      return;
-    }
+    wrap.innerHTML = filtered.length
+      ? filtered.map(renderSessionCard).join('')
+      : '<div class="studio-surface-card"><p class="small-muted">No appointments match this filter.</p></div>';
 
-    wrap.innerHTML = filtered
-      .map(
-        (a) => `
-      <article class="portal-card admin-appt-card">
-        <div class="appt-card-top">
-          <div>
-            <span class="booking-code-tag">${esc(a.bookingCode)} &bull; ${esc(a.customerId)}</span>
-            <h3>${esc(a.clientName)} &bull; ${esc(a.packageName)}</h3>
-            <p class="small-muted">${esc(a.appointmentDate)} at ${esc(a.timeSlot)} | ${esc(a.clientEmail)} ${a.clientPhone ? `| ${esc(a.clientPhone)}` : ''}</p>
-          </div>
-          <div class="appt-pills">
-            <span class="status-pill">${esc(a.approvalWindowLabel)}</span>
-            <span class="status-pill pill-info">Status: ${esc(a.status)}</span>
-            <span class="status-pill ${a.paymentStatus === 'Paid' ? 'pill-approved' : 'pill-pending'}">Pay: ${esc(a.paymentStatus)}</span>
-          </div>
-        </div>
+    bindDrawerTriggers(wrap);
+  }
 
-        <div class="admin-appt-grid">
-          <div class="admin-appt-col">
-            <strong>Pre-Session Questionnaire:</strong>
-            <pre class="quest-preview">${esc(
-              Object.keys(a.questionnaire || {}).length
-                ? Object.entries(a.questionnaire)
-                    .map(([k, v]) => `${k}: ${v}`)
-                    .join('\n')
-                : 'Not filled yet.'
-            )}</pre>
-            ${
-              a.clientFeedback
-                ? `<div class="feedback-saved-box"><strong>Client Feedback (${a.clientRating}/5):</strong><p>${esc(a.clientFeedback)}</p></div>`
-                : '<p class="small-muted">No client feedback submitted yet.</p>'
-            }
-          </div>
-
-          <form class="form-stack admin-appt-edit-form" data-appt-id="${a.id}">
-            <div class="field-row-2">
-              <div class="field">
-                <label>Approval Status</label>
-                <select name="status">
-                  <option value="Pending" ${a.status === 'Pending' ? 'selected' : ''}>Pending</option>
-                  <option value="Approved" ${a.status === 'Approved' ? 'selected' : ''}>Approved</option>
-                  <option value="Completed" ${a.status === 'Completed' ? 'selected' : ''}>Completed</option>
-                  <option value="Rejected" ${a.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Payment Status</label>
-                <select name="paymentStatus">
-                  <option value="Unpaid" ${a.paymentStatus === 'Unpaid' ? 'selected' : ''}>Unpaid</option>
-                  <option value="Pending" ${a.paymentStatus === 'Pending' ? 'selected' : ''}>Pending</option>
-                  <option value="Paid" ${a.paymentStatus === 'Paid' ? 'selected' : ''}>Paid</option>
-                </select>
-              </div>
-            </div>
-            <div class="field">
-              <label>Consultation Meeting Link (Shown to Client when Approved)</label>
-              <input type="url" name="meetingLink" value="${esc(a.meetingLink)}" placeholder="https://meet.google.com/..." />
-            </div>
-            <div class="field">
-              <label>Client-Visible Goals &amp; Action Points (Visible on Client Dashboard)</label>
-              <textarea name="coachGoalsProgress" rows="2">${esc(a.coachGoalsProgress)}</textarea>
-            </div>
-            <div class="field private-notes-field">
-              <label>Private Coach Notes (Coach Only, Never Exposed to Client)</label>
-              <textarea name="privateCoachNotes" rows="2">${esc(a.privateCoachNotes)}</textarea>
-            </div>
-            <div class="btn-group">
-              <button type="submit" class="btn-gold btn-sm">Save Changes</button>
-              <span class="save-inline-msg" hidden>Saved</span>
-            </div>
-          </form>
-        </div>
-      </article>`
-      )
-      .join('');
-
-    wrap.querySelectorAll('.admin-appt-edit-form').forEach((form) => {
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const id = form.dataset.apptId;
-        const fd = new FormData(form);
-        await api(`/api/admin/appointments/${id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({
-            status: fd.get('status'),
-            paymentStatus: fd.get('paymentStatus'),
-            meetingLink: fd.get('meetingLink'),
-            coachGoalsProgress: fd.get('coachGoalsProgress'),
-            privateCoachNotes: fd.get('privateCoachNotes'),
-          }),
-        });
-        await loadAll();
+  function bindDrawerTriggers(container) {
+    container.querySelectorAll('[data-open-appt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const appt = state.appointments.find((x) => String(x.id) === btn.dataset.openAppt);
+        if (appt) openApptDrawer(appt);
       });
     });
+  }
+
+  function openApptDrawer(a) {
+    document.getElementById('drawerBookingCode').textContent = `${a.bookingCode} | ${a.customerId}`;
+    document.getElementById('drawerTitle').textContent = `${a.clientName || 'Client'} - ${a.packageName}`;
+    document.getElementById('drawerClientSub').textContent = `${a.appointmentDate} at ${a.timeSlot} | ${a.clientEmail}${a.clientPhone ? ` | ${a.clientPhone}` : ''}`;
+
+    const qText = Object.keys(a.questionnaire || {}).length
+      ? Object.entries(a.questionnaire)
+          .map(([k, v]) => `${k}: ${v}`)
+          .join('\n')
+      : 'Client has not completed the pre-session questionnaire yet.';
+
+    const body = document.getElementById('drawerBody');
+    body.innerHTML = `
+      <div class="approval-callout">
+        <strong>4-Day Workflow:</strong> ${esc(a.approvalWindowLabel)}. ${esc(a.approvalNote || '')}
+      </div>
+
+      <div class="drawer-block">
+        <span class="eyebrow">CLIENT PRE-SESSION QUESTIONNAIRE</span>
+        <pre class="quest-preview">${esc(qText)}</pre>
+      </div>
+
+      ${
+        a.clientFeedback
+          ? `<div class="feedback-saved-box"><strong>Client-Submitted Feedback (${a.clientRating}/5):</strong><p>${esc(a.clientFeedback)}</p></div>`
+          : '<p class="small-muted">No client feedback submitted yet.</p>'
+      }
+
+      <form class="form-stack drawer-edit-form" id="drawerApptForm">
+        <div class="field-row-2">
+          <div class="field">
+            <label>Approval Status</label>
+            <select name="status">
+              <option value="Pending" ${a.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Approved" ${a.status === 'Approved' ? 'selected' : ''}>Approved</option>
+              <option value="Completed" ${a.status === 'Completed' ? 'selected' : ''}>Completed</option>
+              <option value="Rejected" ${a.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Payment Status</label>
+            <select name="paymentStatus">
+              <option value="Unpaid" ${a.paymentStatus === 'Unpaid' ? 'selected' : ''}>Unpaid</option>
+              <option value="Pending" ${a.paymentStatus === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Paid" ${a.paymentStatus === 'Paid' ? 'selected' : ''}>Paid</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Consultation Meeting Link (Shown to Client when Approved)</label>
+          <input type="url" name="meetingLink" value="${esc(a.meetingLink)}" placeholder="https://meet.google.com/..." />
+        </div>
+
+        <div class="field">
+          <label>Client-Visible Goals &amp; Action Points (Visible on Client Dashboard)</label>
+          <textarea name="coachGoalsProgress" rows="3" placeholder="Action points the client will see inside their portal...">${esc(a.coachGoalsProgress)}</textarea>
+        </div>
+
+        <div class="field private-notes-field">
+          <label>Private Coach Notes (Coach Only, Never Exposed to Client)</label>
+          <textarea name="privateCoachNotes" rows="3" placeholder="Confidential coach observation...">${esc(a.privateCoachNotes)}</textarea>
+        </div>
+
+        <div id="drawerSaveMsg" class="form-feedback success" hidden></div>
+        <div class="btn-group">
+          <button type="submit" class="btn-gold btn-shimmer">Save Session Updates</button>
+        </div>
+      </form>
+    `;
+
+    document.getElementById('apptDrawerBackdrop').hidden = false;
+
+    document.getElementById('drawerApptForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      await api(`/api/admin/appointments/${a.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          status: fd.get('status'),
+          paymentStatus: fd.get('paymentStatus'),
+          meetingLink: fd.get('meetingLink'),
+          coachGoalsProgress: fd.get('coachGoalsProgress'),
+          privateCoachNotes: fd.get('privateCoachNotes'),
+        }),
+      });
+      const msg = document.getElementById('drawerSaveMsg');
+      msg.textContent = 'Session updated and synced with Neon database.';
+      msg.hidden = false;
+      await loadAll();
+    });
+  }
+
+  function closeApptDrawer() {
+    document.getElementById('apptDrawerBackdrop').hidden = true;
   }
 
   function renderClients() {
@@ -180,8 +290,8 @@
       .map(
         (c) => `
       <tr>
-        <td><strong>${esc(c.customer_id)}</strong></td>
-        <td>${esc(c.name)}</td>
+        <td><span class="booking-code-tag">${esc(c.customer_id)}</span></td>
+        <td><strong>${esc(c.name)}</strong></td>
         <td>${esc(c.email)}<br/><small>${esc(c.phone || '')}</small></td>
         <td>${esc(c.city || '--')}</td>
         <td>${esc(c.appointment_count)}</td>
@@ -189,6 +299,33 @@
       </tr>`
       )
       .join('');
+  }
+
+  function renderPayments() {
+    const tbody = document.querySelector('#adminPaymentsTable tbody');
+    tbody.innerHTML = state.appointments
+      .map(
+        (a) => `
+      <tr>
+        <td><strong>${esc(a.bookingCode)}</strong><br/><small>${esc(a.appointmentDate)}</small></td>
+        <td>${esc(a.clientName)}<br/><small>${esc(a.customerId)}</small></td>
+        <td>${esc(a.packageName)}</td>
+        <td>${a.paymentAmount === 0 ? 'Complimentary' : `INR ${Number(a.paymentAmount).toLocaleString('en-IN')}`}</td>
+        <td><span class="mini-pill ${a.paymentStatus === 'Paid' ? 'pill-approved' : 'pill-pending'}">${esc(a.paymentStatus)}</span></td>
+        <td>
+          ${a.paymentRef ? `<code>${esc(a.paymentRef)}</code> ` : ''}
+          <button type="button" class="btn-outline btn-sm open-pay-inspector" data-id="${a.id}">Manage</button>
+        </td>
+      </tr>`
+      )
+      .join('');
+
+    tbody.querySelectorAll('.open-pay-inspector').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const appt = state.appointments.find((x) => String(x.id) === btn.dataset.id);
+        if (appt) openApptDrawer(appt);
+      });
+    });
   }
 
   function renderSchedule() {
@@ -209,13 +346,13 @@
   function renderLeads() {
     const wrap = document.getElementById('adminLeadsList');
     if (!state.leads.length) {
-      wrap.innerHTML = '<div class="portal-card"><p>No leads captured yet.</p></div>';
+      wrap.innerHTML = '<div class="studio-surface-card"><p class="small-muted">No leads captured yet.</p></div>';
       return;
     }
     wrap.innerHTML = state.leads
       .map(
         (l) => `
-      <div class="portal-card lead-row-card">
+      <div class="studio-surface-card lead-row-card">
         <div class="appt-card-top">
           <div>
             <span class="booking-code-tag">${esc(l.type.toUpperCase())}</span>
@@ -243,6 +380,7 @@
           method: 'PATCH',
           body: JSON.stringify({ status: sel.value }),
         });
+        await loadAll();
       });
     });
     wrap.querySelectorAll('.del-lead-btn').forEach((btn) => {
@@ -448,11 +586,12 @@
 
       document.getElementById('adminLoginView').hidden = true;
       document.getElementById('adminWorkspaceView').hidden = false;
-      document.getElementById('adminHeaderActions').hidden = false;
 
-      renderOverview();
+      renderPulseAndHeader();
+      renderOverviewGrid();
       renderAppointments();
       renderClients();
+      renderPayments();
       renderSchedule();
       renderLeads();
       renderBlogs();
@@ -464,7 +603,6 @@
       state.token = '';
       document.getElementById('adminLoginView').hidden = false;
       document.getElementById('adminWorkspaceView').hidden = true;
-      document.getElementById('adminHeaderActions').hidden = true;
     }
   }
 
@@ -473,12 +611,72 @@
       btn.addEventListener('click', () => showTab(btn.dataset.adminTab));
     });
 
+    document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => showTab(btn.dataset.jumpTab));
+    });
+
+    document.getElementById('pulseJumpAppts')?.addEventListener('click', () => showTab('appointments'));
+
+    // Quick Dropdown Menu
+    const quickBtn = document.getElementById('studioQuickBtn');
+    const quickMenu = document.getElementById('studioQuickMenu');
+    if (quickBtn && quickMenu) {
+      quickBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        quickMenu.hidden = !quickMenu.hidden;
+      });
+      quickMenu.querySelectorAll('[data-quick-tab]').forEach((b) => {
+        b.addEventListener('click', () => {
+          quickMenu.hidden = true;
+          showTab(b.dataset.quickTab);
+        });
+      });
+      document.addEventListener('click', () => {
+        quickMenu.hidden = true;
+      });
+    }
+
+    // Mobile Sidebar Drawer
+    document.getElementById('studioMobileOpen')?.addEventListener('click', () => {
+      document.getElementById('studioSidebar').classList.add('open');
+      document.getElementById('studioSidebarBackdrop').hidden = false;
+    });
+    document.getElementById('studioMobileClose')?.addEventListener('click', closeMobileSidebar);
+    document.getElementById('studioSidebarBackdrop')?.addEventListener('click', closeMobileSidebar);
+
+    // Overview Snapshot & Status Filters
+    document.querySelectorAll('[data-ov-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.ovSnapshot = btn.dataset.ovFilter;
+        document.querySelectorAll('[data-ov-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderOverviewGrid();
+      });
+    });
+
+    document.querySelectorAll('#ovStatusChips .chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        state.ovStatus = chip.dataset.status;
+        document.querySelectorAll('#ovStatusChips .chip').forEach((c) => c.classList.toggle('active', c === chip));
+        renderOverviewGrid();
+      });
+    });
+
+    document.getElementById('ovSearchInput')?.addEventListener('input', (e) => {
+      state.ovSearch = e.target.value;
+      renderOverviewGrid();
+    });
+
     document.querySelectorAll('#apptFilterChips .chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         state.apptFilter = chip.dataset.filter;
         document.querySelectorAll('#apptFilterChips .chip').forEach((c) => c.classList.toggle('active', c === chip));
         renderAppointments();
       });
+    });
+
+    document.getElementById('drawerCloseBtn')?.addEventListener('click', closeApptDrawer);
+    document.getElementById('apptDrawerBackdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'apptDrawerBackdrop') closeApptDrawer();
     });
 
     document.getElementById('fillDemoAdminBtn').addEventListener('click', () => {
@@ -512,7 +710,8 @@
       window.location.reload();
     });
 
-    document.getElementById('refreshAdminBtn').addEventListener('click', loadAll);
+    document.getElementById('refreshAdminBtn')?.addEventListener('click', loadAll);
+    document.getElementById('mobileSyncBtn')?.addEventListener('click', loadAll);
 
     document.getElementById('adminExportBtn').addEventListener('click', async () => {
       const data = await api('/api/admin/export-backup');
