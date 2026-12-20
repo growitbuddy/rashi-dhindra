@@ -1,3 +1,6 @@
 .netlify/
 .DS_Store
 Thumbs.db
+data/
+.env
+node_modules/

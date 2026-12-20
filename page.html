@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Information | Rashi Dhingra Life Coaching</title>
+  <meta name="description" content="Coaching information, policies, and resources by Rashi Dhingra." />
+  <link rel="icon" type="image/webp" href="/assets/5294.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="texture-grain">
+  <div class="top-ribbon">
+    <div class="container top-ribbon-inner">
+      <span>Rashi Dhingra Life Coaching &bull; Transparent Policies &amp; Resources</span>
+      <div class="top-ribbon-links">
+        <a href="tel:+917065012125">+91 7065012125</a>
+        <span class="sep">&bull;</span>
+        <a href="/portal.html">Client Portal</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-lockup" aria-label="Rashi Dhingra Home">
+        <img src="/assets/brand-logo.webp" alt="The Rashi Dhingra" class="brand-logo-img" />
+      </a>
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="/index.html">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/coaching.html">Coaching</a>
+        <a href="/booking.html">Booking</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/clarity-check.html">Clarity Check</a>
+        <a href="/contact.html">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/booking.html" class="btn-gold btn-sm btn-shimmer">Book a Session</a>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Open navigation menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/index.html">Home</a>
+      <a href="/about.html">About Me</a>
+      <a href="/coaching.html">Coaching Plans</a>
+      <a href="/booking.html">Book Session</a>
+      <a href="/blog.html">Blog</a>
+      <a href="/portal.html" class="btn-gold">Client Portal</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="/index.html">Home</a><span>/</span><span id="dynBreadcrumb">Page</span></div>
+        <h1 class="page-hero-title" id="dynPageTitle">Loading...</h1>
+        <p class="page-hero-sub" id="dynPageSub"></p>
+      </div>
+    </section>
+
+    <section class="section-white">
+      <div class="container">
+        <div class="cms-article-shell">
+          <div id="dynPageBody" class="prose-content"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2026 Rashi Dhingra &bull; RD Living Solutions. All Rights Reserved.</p>
+        <p><a href="/booking.html">Book Session</a> &bull; <a href="/portal.html">Client Portal</a> &bull; <a href="/admin.html">Admin</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/script.js"></script>
+  <script>
+    (async function () {
+      const url = new URL(window.location.href);
+      const pathMatch = url.pathname.match(/^\/p\/([^/]+)/);
+      const slug = pathMatch ? decodeURIComponent(pathMatch[1]) : (url.searchParams.get('slug') || 'privacy-policy');
+      try {
+        const res = await fetch('/api/public/pages?slug=' + encodeURIComponent(slug));
+        if (!res.ok) throw new Error('Page not found');
+        const { page } = await res.json();
+        document.title = page.seoTitle || page.title + ' | Rashi Dhingra';
+        const metaDesc = document.querySelector('meta[name="description"]');
+        if (metaDesc && page.seoDescription) metaDesc.setAttribute('content', page.seoDescription);
+        document.getElementById('dynBreadcrumb').textContent = page.title;
+        document.getElementById('dynPageTitle').textContent = page.title;
+        document.getElementById('dynPageSub').textContent = page.subtitle || '';
+        document.getElementById('dynPageBody').innerHTML = page.content || '';
+      } catch (e) {
+        document.getElementById('dynPageTitle').textContent = 'Page Not Found';
+        document.getElementById('dynPageBody').innerHTML = '<p>This page could not be found or is currently a draft. <a href="/index.html">Return Home</a>.</p>';
+      }
+    })();
+  </script>
+</body>
+</html>

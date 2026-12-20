@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Portal | Rashi Dhingra Life Coaching</title>
+  <meta name="description" content="Sign in with your Customer ID to manage coaching bookings, pre-session reflections, meeting links, payments, and progress." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/webp" href="assets/5294.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="texture-grain">
+  <div class="top-ribbon">
+    <div class="container top-ribbon-inner">
+      <span>Private Client Portal &bull; End-to-End Confidential Coaching Workspace</span>
+      <div class="top-ribbon-links">
+        <a href="booking.html">Book New Session</a>
+        <span class="sep">&bull;</span>
+        <a href="https://wa.me/917065012125" target="_blank" rel="noopener noreferrer">WhatsApp Support</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-lockup" aria-label="Rashi Dhingra Home">
+        <img src="assets/brand-logo.webp" alt="The Rashi Dhingra" class="brand-logo-img" />
+      </a>
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="coaching.html">Coaching</a>
+        <a href="booking.html">Booking</a>
+        <a href="blog.html">Blog</a>
+        <a href="portal.html" class="active">Client Portal</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a href="booking.html" class="btn-gold btn-sm btn-shimmer">Book a Session</a>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Open navigation menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="index.html">Home</a>
+      <a href="about.html">About Me</a>
+      <a href="coaching.html">Coaching Plans</a>
+      <a href="booking.html">Book Session</a>
+      <a href="blog.html">Blog</a>
+      <a href="portal.html" class="active">Client Portal</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Auth Gate View -->
+    <section class="section-ivory" id="portalAuthView">
+      <div class="container portal-auth-grid">
+        <div class="portal-auth-intro">
+          <span class="eyebrow">CLIENT PORTAL</span>
+          <h1 class="section-heading">Your Calm Space for Sessions, Goals &amp; Clarity.</h1>
+          <p class="body-text">
+            Every client receives a unique Customer ID (such as <strong>RD-1001</strong>). Sign in to check 4-day booking approval updates, access approved meeting links, fill pre-session reflections, and review your progress notes.
+          </p>
+          <ul class="portal-feature-list">
+            <li>Unique Customer ID &amp; private encrypted session workspace</li>
+            <li>Live consultation links released automatically upon approval</li>
+            <li>Pre-session questionnaire &amp; post-session feedback history</li>
+            <li>Direct WhatsApp help with your Customer ID prefilled</li>
+          </ul>
+          <div class="demo-cred-box">
+            <strong>Quick Preview Demo Client:</strong>
+            <span>Email: <code>ananya.demo@client.com</code> &bull; Password: <code>ClientDemo@2026</code></span>
+            <button type="button" class="btn-outline btn-sm" id="fillDemoClientBtn">Use Demo Client Account</button>
+          </div>
+        </div>
+
+        <div class="portal-card auth-card">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+            <button type="button" class="auth-tab" data-auth-tab="register">New Client Registration</button>
+          </div>
+
+          <form id="portalLoginForm" class="form-stack">
+            <div class="field">
+              <label for="loginEmail">Email Address</label>
+              <input type="email" id="loginEmail" required placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <input type="password" id="loginPassword" required placeholder="Enter your password" />
+            </div>
+            <div id="loginError" class="form-feedback error" hidden></div>
+            <button type="submit" class="btn-gold btn-shimmer">Sign In to Portal</button>
+          </form>
+
+          <form id="portalRegisterForm" class="form-stack" hidden>
+            <div class="field">
+              <label for="regName">Full Name</label>
+              <input type="text" id="regName" required placeholder="Your full name" />
+            </div>
+            <div class="field">
+              <label for="regEmail">Email Address</label>
+              <input type="email" id="regEmail" required placeholder="you@example.com" />
+            </div>
+            <div class="field-row-2">
+              <div class="field">
+                <label for="regPhone">Phone / WhatsApp</label>
+                <input type="tel" id="regPhone" placeholder="+91 98..." />
+              </div>
+              <div class="field">
+                <label for="regCity">City</label>
+                <input type="text" id="regCity" placeholder="New Delhi, Mumbai..." />
+              </div>
+            </div>
+            <div class="field">
+              <label for="regPassword">Create Password (min 6 chars)</label>
+              <input type="password" id="regPassword" minlength="6" required placeholder="Choose a password" />
+            </div>
+            <div id="registerError" class="form-feedback error" hidden></div>
+            <button type="submit" class="btn-gold btn-shimmer">Create My Client ID</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authenticated Client Dashboard View -->
+    <section class="section-white" id="portalDashboardView" hidden>
+      <div class="container">
+        <div class="portal-dash-header">
+          <div>
+            <div class="customer-id-badge" id="dashCustomerId">RD-1001</div>
+            <h1 class="portal-welcome-title">Welcome back, <span id="dashClientName">Client</span></h1>
+            <p class="small-muted" id="dashClientMeta"></p>
+          </div>
+          <div class="portal-header-btns">
+            <a href="booking.html" class="btn-gold btn-sm btn-shimmer">+ Book New Session</a>
+            <a href="#" id="dashSupportWa" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm">Help &amp; WhatsApp Support</a>
+            <button type="button" class="btn-outline btn-sm" id="portalLogoutBtn">Sign Out</button>
+          </div>
+        </div>
+
+        <div class="kpi-strip" id="dashKpiStrip"></div>
+
+        <div class="portal-tabs" role="tablist">
+          <button type="button" class="portal-tab active" data-dash-tab="upcoming">Upcoming &amp; Pending</button>
+          <button type="button" class="portal-tab" data-dash-tab="history">Session History &amp; Feedback</button>
+          <button type="button" class="portal-tab" data-dash-tab="progress">Goals &amp; Action Points</button>
+          <button type="button" class="portal-tab" data-dash-tab="profile">My Profile</button>
+        </div>
+
+        <div class="portal-tab-panel" id="tabUpcoming">
+          <div id="upcomingList" class="appt-cards-grid"></div>
+        </div>
+
+        <div class="portal-tab-panel" id="tabHistory" hidden>
+          <div id="historyList" class="appt-cards-grid"></div>
+        </div>
+
+        <div class="portal-tab-panel" id="tabProgress" hidden>
+          <div id="progressList" class="appt-cards-grid"></div>
+        </div>
+
+        <div class="portal-tab-panel" id="tabProfile" hidden>
+          <div class="portal-card profile-card">
+            <h2 class="portal-card-title">Personal Profile Details</h2>
+            <p class="small-muted">Keep your contact details and long-term coaching goals updated.</p>
+            <form id="profileUpdateForm" class="form-stack">
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="profCustomerId">Unique Customer ID</label>
+                  <input type="text" id="profCustomerId" disabled />
+                </div>
+                <div class="field">
+                  <label for="profEmail">Email Address</label>
+                  <input type="email" id="profEmail" disabled />
+                </div>
+              </div>
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="profName">Full Name</label>
+                  <input type="text" id="profName" required />
+                </div>
+                <div class="field">
+                  <label for="profPhone">Phone / WhatsApp</label>
+                  <input type="tel" id="profPhone" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="profCity">City</label>
+                <input type="text" id="profCity" />
+              </div>
+              <div class="field">
+                <label for="profGoals">Overall Coaching Intention &amp; Goals</label>
+                <textarea id="profGoals" rows="3" placeholder="What calm habits or life outcomes matter most to you?"></textarea>
+              </div>
+              <div id="profileFeedback" class="form-feedback" hidden></div>
+              <button type="submit" class="btn-gold">Save Profile Updates</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Portal Modal (Questionnaire, Payment Checkout, Session Feedback) -->
+  <div class="modal-backdrop" id="portalModalBackdrop" hidden>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="portalModalTitle">
+      <button type="button" class="modal-close" id="portalModalClose" aria-label="Close dialog">&times;</button>
+      <div class="modal-body" id="portalModalBody"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2026 Rashi Dhingra &bull; RD Living Solutions. All Rights Reserved.</p>
+        <p><a href="booking.html">Book Session</a> &bull; <a href="/p/privacy-policy">Privacy Policy</a> &bull; <a href="/p/terms-and-conditions">Terms</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="js/portal.js"></script>
+</body>
+</html>

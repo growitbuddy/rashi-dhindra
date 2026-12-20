@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Coaching Session | Rashi Dhingra Life Coaching</title>
+  <meta name="description" content="Choose a live calendar date and time slot, complete your pre-session reflection, and track confirmation inside your Client Portal." />
+  <link rel="icon" type="image/webp" href="assets/5294.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="texture-grain" data-seo-slug="booking">
+  <div class="top-ribbon">
+    <div class="container top-ribbon-inner">
+      <span>Live Calendar Booking &bull; 4-Day Confirmation Window &bull; Instant Client Portal Tracking</span>
+      <div class="top-ribbon-links">
+        <a href="tel:+917065012125">+91 7065012125</a>
+        <span class="sep">&bull;</span>
+        <a href="portal.html">Client Portal</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-lockup" aria-label="Rashi Dhingra Home">
+        <img src="assets/brand-logo.webp" alt="The Rashi Dhingra" class="brand-logo-img" />
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="coaching.html">Coaching</a>
+        <a href="booking.html" class="active">Booking</a>
+        <a href="blog.html">Blog</a>
+        <a href="clarity-check.html">Clarity Check</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="portal.html" class="btn-outline btn-sm">Client Portal</a>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Open navigation menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="index.html">Home</a>
+      <a href="about.html">About Me</a>
+      <a href="coaching.html">Coaching Plans</a>
+      <a href="booking.html" class="active">Book Session</a>
+      <a href="blog.html">Blog &amp; Insights</a>
+      <a href="clarity-check.html">Clarity Check</a>
+      <a href="stories.html">Stories</a>
+      <a href="faqs.html">FAQs</a>
+      <a href="contact.html">Contact</a>
+      <a href="portal.html" class="btn-gold">Client Portal</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>Book a Session</span></div>
+        <h1 class="page-hero-title">Reserve Your 1:1 Coaching Time</h1>
+        <p class="page-hero-sub">
+          Pick an open calendar slot, link your Client ID, and share a brief reflection so Rashi arrives prepared for you.
+        </p>
+      </div>
+    </section>
+
+    <section class="section-white">
+      <div class="container">
+        <div class="booking-workflow-banner">
+          <div class="workflow-step active" data-step-badge="1"><span>1</span> Select Program</div>
+          <div class="workflow-step" data-step-badge="2"><span>2</span> Live Calendar &amp; Slot</div>
+          <div class="workflow-step" data-step-badge="3"><span>3</span> Account &amp; Reflection</div>
+          <div class="workflow-step" data-step-badge="4"><span>4</span> Payment &amp; Confirm</div>
+        </div>
+
+        <div class="booking-layout" id="bookingLayout">
+          <div class="booking-main-col">
+            <!-- Step 1: Program -->
+            <div class="portal-card">
+              <div class="portal-card-head">
+                <div>
+                  <span class="eyebrow">STEP 1</span>
+                  <h2 class="portal-card-title">Choose Your Coaching Session</h2>
+                </div>
+              </div>
+              <div class="package-select-grid" id="bookingPackagesGrid">
+                <p class="body-text">Loading coaching sessions...</p>
+              </div>
+            </div>
+
+            <!-- Step 2: Live Calendar & Slots -->
+            <div class="portal-card">
+              <div class="portal-card-head">
+                <div>
+                  <span class="eyebrow">STEP 2</span>
+                  <h2 class="portal-card-title">Choose Date &amp; Time (<span id="bookingTimezone">IST</span>)</h2>
+                </div>
+                <span class="status-pill pill-info" id="bookingWindowBadge">4-Day Confirmation Policy</span>
+              </div>
+              <div class="calendar-strip" id="calendarStrip"></div>
+              <div class="slots-panel" id="slotsPanel">
+                <p class="body-text">Select a date above to view open consultation times.</p>
+              </div>
+              <div class="approval-callout" id="approvalCallout" hidden></div>
+            </div>
+
+            <!-- Step 3: Client Account & Pre-Session Questionnaire -->
+            <div class="portal-card">
+              <div class="portal-card-head">
+                <div>
+                  <span class="eyebrow">STEP 3</span>
+                  <h2 class="portal-card-title">Client Account &amp; Pre-Session Form</h2>
+                </div>
+              </div>
+
+              <div id="bookingAuthBox"></div>
+
+              <div id="bookingQuestionnaireWrap" class="questionnaire-wrap">
+                <h3 class="sub-card-title">Pre-Session Reflection</h3>
+                <p class="small-muted">Your answers stay strictly confidential between you and Rashi.</p>
+                <div id="bookingQuestionnaireFields" class="form-stack"></div>
+              </div>
+            </div>
+
+            <!-- Step 4: Payment & Submit -->
+            <div class="portal-card" id="bookingSubmitCard">
+              <div class="portal-card-head">
+                <div>
+                  <span class="eyebrow">STEP 4</span>
+                  <h2 class="portal-card-title">Payment &amp; Booking Request</h2>
+                </div>
+              </div>
+              <div id="paymentChoiceWrap" class="payment-choice-grid">
+                <label class="radio-card active">
+                  <input type="radio" name="payMode" value="later" checked />
+                  <div>
+                    <strong>Reserve Now, Pay Later</strong>
+                    <span>Submit booking request first and settle payment inside your Client Portal after review.</span>
+                  </div>
+                </label>
+                <label class="radio-card" id="payNowOptionCard">
+                  <input type="radio" name="payMode" value="now" />
+                  <div>
+                    <strong>Pay Online Now (UPI / Card Checkout)</strong>
+                    <span>Complete session payment immediately with an instant reference ID.</span>
+                  </div>
+                </label>
+              </div>
+              <div id="bookingError" class="form-feedback error" role="alert" hidden></div>
+              <div class="booking-submit-row">
+                <button type="button" class="btn-gold btn-shimmer" id="submitBookingBtn">Confirm &amp; Submit Booking Request</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky Summary Sidebar -->
+          <aside class="booking-sidebar">
+            <div class="portal-card summary-sticky">
+              <span class="eyebrow">BOOKING SUMMARY</span>
+              <h3 class="portal-card-title" id="summaryPkgName">First Clarity Call</h3>
+              <dl class="summary-dl">
+                <div><dt>Duration</dt><dd id="summaryDuration">30 mins</dd></div>
+                <div><dt>Date</dt><dd id="summaryDate">Not selected</dd></div>
+                <div><dt>Time Slot</dt><dd id="summarySlot">Not selected</dd></div>
+                <div><dt>Client ID</dt><dd id="summaryClient">Sign in or quick register</dd></div>
+                <div><dt>Fee</dt><dd id="summaryFee">Complimentary (Free)</dd></div>
+              </dl>
+              <div class="policy-note-box">
+                <strong>4-Day Approval Workflow:</strong> Bookings more than 4 days ahead enter final review 4 days before the session. Short-notice bookings enter review right away. Once approved, your meeting link appears in your Client Portal.
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Confirmation Success Panel -->
+        <div class="portal-card confirmation-panel" id="bookingSuccessPanel" hidden>
+          <span class="eyebrow">BOOKING SAVED</span>
+          <h2 class="section-heading">Your Coaching Request Is In</h2>
+          <p class="body-text" id="bookingSuccessCopy"></p>
+          <div class="summary-badges" id="bookingSuccessBadges"></div>
+          <div class="btn-group">
+            <a href="portal.html" class="btn-gold btn-shimmer">Open My Client Portal</a>
+            <button type="button" class="btn-outline" id="bookAnotherBtn">Book Another Session</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand-lockup footer-brand-lockup">
+            <img src="assets/brand-logo.webp" alt="The Rashi Dhingra" class="brand-logo-img brand-logo-footer" />
+          </a>
+          <p>ICF Trained Life Coach &amp; Advocate helping thoughtful people build simple, steady routines for calm and confidence.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Me</a></li>
+            <li><a href="coaching.html">Coaching Plans</a></li>
+            <li><a href="booking.html">Book Session</a></li>
+            <li><a href="blog.html">Blog &amp; Insights</a></li>
+            <li><a href="portal.html">Client Portal</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal &amp; Support</h4>
+          <ul class="footer-links">
+            <li><a href="/p/privacy-policy">Privacy Policy</a></li>
+            <li><a href="/p/terms-and-conditions">Terms &amp; Conditions</a></li>
+            <li><a href="contact.html">Contact Support</a></li>
+            <li><a href="admin.html">Coach Studio (Admin)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col footer-newsletter">
+          <h4>Weekly Calm Notes</h4>
+          <p>One short, helpful email each week with simple ideas on healing and clarity.</p>
+          <form class="newsletter-form" id="newsletterForm" novalidate>
+            <input type="email" id="newsletterEmail" placeholder="Enter your email" required aria-label="Email address for weekly notes" />
+            <button type="submit" class="btn-gold btn-sm btn-shimmer">Subscribe</button>
+          </form>
+          <span class="newsletter-status" id="newsletterStatus" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Rashi Dhingra &bull; RD Living Solutions. All Rights Reserved.</p>
+        <p>New Delhi, India &bull; ICF Trained Life Coach</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="js/booking.js"></script>
+</body>
+</html>

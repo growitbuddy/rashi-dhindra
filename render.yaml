@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: rashi-dhingra-coaching
+    runtime: node
+    plan: free
+    buildCommand: node scripts/verify_platform.mjs
+    startCommand: node server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.18.0
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: coach@therashidhingra.com
+      - key: ADMIN_PASSWORD
+        value: RashiCoach@2026

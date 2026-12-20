@@ -1,0 +1,14 @@
+{
+  "name": "rashi-dhingra-coaching-platform",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rashi Dhingra Life Coaching Website, Client Portal, Booking Workflow, and CMS Platform",
+  "scripts": {
+    "start": "node server.mjs",
+    "verify": "node scripts/verify_platform.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

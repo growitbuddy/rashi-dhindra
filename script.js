@@ -390,6 +390,15 @@ function renderAudit() {
   if (auditStep >= AUDIT_QUESTIONS.length) {
     const winner = Object.entries(auditScores).sort((a, b) => b[1] - a[1])[0][0];
     const res = AUDIT_RESULTS[winner];
+    fetch("/api/forms/clarity-check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        focusArea: res.title,
+        resultTitle: res.title,
+        answers: auditScores,
+      }),
+    }).catch(() => {});
     auditStepLabel.textContent = "Your Result Is Ready";
     auditPercent.textContent = "100%";
     auditProgressBar.style.width = "100%";
@@ -717,23 +726,26 @@ function openBookingDialog(pkgName) {
   const encodedMsg = encodeURIComponent(
     `Hello Rashi, I would like to ask about booking: ${pkgName}.`
   );
+  const bookingUrl = `/booking.html?package=${encodeURIComponent(pkgName)}`;
   openModal(`
     <span class="eyebrow">BOOK YOUR SESSION</span>
     <h2 id="modalTitle">${pkgName}</h2>
-    <p>Take a calm pause, sort out what feels heavy, and see your next clear step. Pick how you would like to reach Rashi:</p>
-    <h4>In Your Clarity Call, We Talk About:</h4>
+    <p>Take a calm pause, sort out what feels heavy, and pick your preferred date and time directly on Rashi's live calendar:</p>
+    <h4>How Our 4-Day Booking Confirmation Works:</h4>
     <ul>
-      <li>What is causing stress or confusion in your life right now</li>
-      <li>Habits or patterns keeping you stuck</li>
-      <li>What calm daily routines would look like for you</li>
-      <li>Whether a 4, 8, or 12-week plan fits, with zero pressure</li>
+      <li>Choose an open date and time slot on the live calendar</li>
+      <li>Complete your brief Pre-Session Questionnaire inside your Client ID</li>
+      <li>Once Rashi approves your request (4-day confirmation window), your private meeting link appears inside your Client Portal</li>
     </ul>
     <div class="btn-group">
-      <a href="https://wa.me/7065012125?text=${encodedMsg}" target="_blank" rel="noopener noreferrer" class="btn-gold">
+      <a href="${bookingUrl}" class="btn-gold btn-shimmer">
+        Choose Date &amp; Time on Calendar
+      </a>
+      <a href="https://wa.me/7065012125?text=${encodedMsg}" target="_blank" rel="noopener noreferrer" class="btn-outline">
         Message on WhatsApp (+91 7065012125)
       </a>
       <button type="button" class="btn-outline" id="jumpToContactForm">
-        Use Contact Form Instead
+        Quick Contact Form
       </button>
     </div>
   `);
@@ -752,7 +764,7 @@ function openBookingDialog(pkgName) {
       contactEl.scrollIntoView({ behavior: "smooth" });
       document.getElementById("contactName").focus();
     } else {
-      window.location.href = `contact.html?package=${encodeURIComponent(pkgName)}`;
+      window.location.href = `/contact.html?package=${encodeURIComponent(pkgName)}`;
     }
   });
 }
@@ -766,7 +778,7 @@ document.querySelectorAll(".open-booking").forEach((btn) => {
 });
 
 // =========================================================
-// Forms: Contact & Weekly Calm Notes
+// Forms: Contact & Weekly Calm Notes (Persisted to Backend DB)
 // =========================================================
 const contactForm = document.getElementById("contactForm");
 const contactStatus = document.getElementById("contactStatus");
@@ -784,10 +796,12 @@ if (contactForm && contactStatus) {
     }
   }
 
-  contactForm.addEventListener("submit", (e) => {
+  contactForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("contactName").value.trim();
     const email = document.getElementById("contactEmail").value.trim();
+    const phoneEl = document.getElementById("contactPhone");
+    const phone = phoneEl ? phoneEl.value.trim() : "";
     const message = document.getElementById("contactMessage").value.trim();
     const interest = document.getElementById("contactInterest").value;
 
@@ -796,8 +810,20 @@ if (contactForm && contactStatus) {
       return;
     }
 
-    contactStatus.textContent = `Thank you, ${name}. Your message about "${interest}" is ready. You can also reach Rashi directly on WhatsApp (+91 7065012125) or hello@therashidhingra.com.`;
-    contactForm.reset();
+    contactStatus.textContent = "Saving your message...";
+    try {
+      const res = await fetch("/api/forms/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, phone, interest, message }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not send message.");
+      contactStatus.textContent = `Thank you, ${name}. Your inquiry about "${interest}" has been saved for Rashi. Need urgent help? Message WhatsApp (+91 7065012125).`;
+      contactForm.reset();
+    } catch (err) {
+      contactStatus.textContent = err.message || "Could not save right now. Please message WhatsApp (+91 7065012125).";
+    }
   });
 }
 
@@ -805,14 +831,94 @@ const newsletterForm = document.getElementById("newsletterForm");
 const newsletterStatus = document.getElementById("newsletterStatus");
 
 if (newsletterForm && newsletterStatus) {
-  newsletterForm.addEventListener("submit", (e) => {
+  newsletterForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("newsletterEmail").value.trim();
     if (!email || !email.includes("@")) {
       newsletterStatus.textContent = "Please enter a valid email address.";
       return;
     }
-    newsletterStatus.textContent = "You are subscribed! Watch your inbox for weekly calm notes.";
-    newsletterForm.reset();
+    newsletterStatus.textContent = "Subscribing...";
+    try {
+      const res = await fetch("/api/forms/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, source: window.location.pathname }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Subscription failed.");
+      newsletterStatus.textContent = "You are subscribed! Watch your inbox for weekly calm notes.";
+      newsletterForm.reset();
+    } catch (err) {
+      newsletterStatus.textContent = err.message || "Could not subscribe right now.";
+    }
   });
 }
+
+// =========================================================
+// Dynamic CMS Nav Links & SEO Metadata Hydration
+// =========================================================
+(async function syncCmsHeadAndNav() {
+  try {
+    const slugMap = {
+      "/": "home",
+      "/index.html": "home",
+      "/about.html": "about",
+      "/coaching.html": "coaching",
+      "/booking.html": "booking",
+      "/blog.html": "blog",
+      "/clarity-check.html": "clarity-check",
+      "/stories.html": "stories",
+      "/faqs.html": "faqs",
+      "/contact.html": "contact",
+    };
+    const bodySlug = document.body?.dataset?.seoSlug;
+    const slug = bodySlug || slugMap[window.location.pathname];
+    if (slug) {
+      const seoRes = await fetch(`/api/public/seo?slug=${encodeURIComponent(slug)}`);
+      if (seoRes.ok) {
+        const { globalSeo, pageSeo } = await seoRes.json();
+        if (pageSeo?.title) document.title = pageSeo.title;
+        if (pageSeo?.description) {
+          const md = document.querySelector('meta[name="description"]');
+          if (md) md.setAttribute("content", pageSeo.description);
+        }
+        if (globalSeo?.siteIndexable === false || pageSeo?.index === false) {
+          let robots = document.querySelector('meta[name="robots"]');
+          if (!robots) {
+            robots = document.createElement("meta");
+            robots.name = "robots";
+            document.head.appendChild(robots);
+          }
+          robots.content = "noindex, nofollow";
+        }
+      }
+    }
+
+    const cfgRes = await fetch("/api/public/config");
+    if (cfgRes.ok) {
+      const { navPages } = await cfgRes.json();
+      const nav = document.querySelector(".main-nav");
+      const drawer = document.querySelector(".mobile-drawer");
+      if (nav && Array.isArray(navPages)) {
+        navPages.forEach((p) => {
+          const href = `/p/${encodeURIComponent(p.slug)}`;
+          if (!nav.querySelector(`a[href="${href}"]`)) {
+            const a = document.createElement("a");
+            a.href = href;
+            a.textContent = p.title;
+            nav.appendChild(a);
+          }
+          if (drawer && !drawer.querySelector(`a[href="${href}"]`)) {
+            const da = document.createElement("a");
+            da.href = href;
+            da.textContent = p.title;
+            drawer.appendChild(da);
+          }
+        });
+      }
+    }
+  } catch {
+    // Non-blocking progressive enhancement
+  }
+})();
