@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coach Studio &amp; Admin Workspace | Rashi Dhingra</title>
+  <title>Admin Panel | Rashi Dhingra</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/webp" href="assets/5294.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,19 +12,16 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="studio-body">
-  <!-- Studio Sign-In Gate -->
+  <!-- Admin Sign-In Gate -->
   <section class="studio-login-screen" id="adminLoginView">
     <div class="studio-login-card">
       <div class="studio-login-brand">
         <img src="assets/brand-logo.webp" alt="The Rashi Dhingra" class="brand-logo-img" />
-        <div>
-          <strong>RASHI DHINGRA</strong>
-          <span>Coach Admin Workspace</span>
-        </div>
+        <span>Admin Panel</span>
       </div>
 
-      <span class="eyebrow">PRIVATE STUDIO ACCESS</span>
-      <h1 class="studio-login-title">Sign In to Your Practice Studio</h1>
+      <span class="eyebrow">PRIVATE ADMIN ACCESS</span>
+      <h1 class="studio-login-title">Sign In to Admin Panel</h1>
       <p class="small-muted">
         Manage appointments, 4-day confirmations, consultation links, private coach notes, client payments, blogs, pages, and SEO.
       </p>
@@ -45,7 +42,7 @@
           <input type="password" id="adminPassword" required placeholder="Enter coach password" />
         </div>
         <div id="adminLoginError" class="form-feedback error" hidden></div>
-        <button type="submit" class="btn-gold btn-shimmer">Enter Coach Studio</button>
+        <button type="submit" class="btn-gold btn-shimmer">Enter Admin Panel</button>
       </form>
 
       <div class="studio-login-footer">
@@ -55,16 +52,16 @@
     </div>
   </section>
 
-  <!-- Full-Screen SaaS Coach Workspace -->
+  <!-- Full-Screen Admin Panel -->
   <div class="studio-shell" id="adminWorkspaceView" hidden>
     <!-- Mobile Top Bar -->
     <div class="studio-mobile-bar">
-      <button type="button" class="studio-burger" id="studioMobileOpen" aria-label="Open Studio Navigation">
+      <button type="button" class="studio-burger" id="studioMobileOpen" aria-label="Open Admin Navigation">
         <span></span><span></span><span></span>
       </button>
       <div class="studio-mobile-brand">
         <img src="assets/brand-logo.webp" alt="Rashi Dhingra" />
-        <strong>Studio Workspace</strong>
+        <strong>Admin Panel</strong>
       </div>
       <button type="button" class="studio-sync-pill" id="mobileSyncBtn">Sync</button>
     </div>
@@ -76,10 +73,7 @@
       <div class="studio-brand-head">
         <a href="index.html" class="studio-brand-link">
           <img src="assets/brand-logo.webp" alt="The Rashi Dhingra" class="studio-logo-img" />
-          <div>
-            <strong>RASHI DHINGRA</strong>
-            <span>Coach Workspace</span>
-          </div>
+          <span>Admin Panel</span>
         </a>
         <button type="button" class="studio-sidebar-close" id="studioMobileClose" aria-label="Close menu">&times;</button>
       </div>
@@ -92,9 +86,9 @@
         </div>
       </div>
 
-      <nav class="studio-nav" aria-label="Coach Studio Sections">
+      <nav class="studio-nav" aria-label="Admin Panel Sections">
         <div class="studio-nav-section">
-          <span class="studio-nav-heading">WORKSPACE</span>
+          <span class="studio-nav-heading">PRACTICE</span>
           <button type="button" class="studio-nav-item active" data-admin-tab="overview">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
             <span>Home</span>
@@ -187,10 +181,10 @@
         <button type="button" class="pulse-go-btn" id="pulseJumpAppts" aria-label="Jump to Appointments">&rarr;</button>
       </div>
 
-      <!-- Studio Title + Quick Dropdown + Big Live Metrics -->
+      <!-- Admin Title + Quick Dropdown + Big Live Metrics -->
       <header class="studio-hero-header">
         <div class="studio-title-wrap">
-          <h1 class="studio-wordmark">STUDI<span class="wordmark-dot">O</span></h1>
+          <h1 class="studio-wordmark">ADMIN PANEL<span class="wordmark-dot">.</span></h1>
           <div class="quick-menu-wrap">
             <button type="button" class="studio-quick-btn" id="studioQuickBtn">+ Quick &#9662;</button>
             <div class="quick-dropdown" id="studioQuickMenu" hidden>
@@ -262,8 +256,8 @@
 
         <div class="studio-section-bar modules-bar">
           <div class="studio-section-title">
-            <h2>Studio Modules</h2>
-            <span class="muted-count">Quick access</span>
+            <h2>Quick Modules</h2>
+            <span class="muted-count">Manage tools</span>
           </div>
           <button type="button" class="studio-sync-pill" id="refreshAdminBtn">&#8635; Sync</button>
         </div>
@@ -284,7 +278,7 @@
               <h3>Blog Posts &amp; Live SEO</h3>
               <p id="bentoBlogsDesc">Publish calm coaching insights and analyze SEO readability scores.</p>
             </div>
-            <span class="bento-cta">Open Blog Studio &rarr;</span>
+            <span class="bento-cta">Open Blog Manager &rarr;</span>
           </button>
 
           <button type="button" class="bento-card bento-ivory" data-jump-tab="leads">

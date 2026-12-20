@@ -3628,27 +3628,23 @@ a.contact-detail-card:hover { border-color: var(--gold-mid); }
 
 .studio-login-brand {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
   margin-bottom: 22px;
 }
 
 .studio-login-brand img {
-  height: 38px;
+  height: 36px;
   width: auto;
-}
-
-.studio-login-brand strong {
-  display: block;
-  font-size: 0.92rem;
-  letter-spacing: 0.06em;
-  color: var(--ink-primary);
 }
 
 .studio-login-brand span {
   font-size: 0.78rem;
   color: var(--gold-deep);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .studio-login-title {
@@ -3702,32 +3698,27 @@ a.contact-detail-card:hover { border-color: var(--gold-mid); }
 
 .studio-brand-link {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   text-decoration: none;
   min-width: 0;
   flex: 1;
 }
 
 .studio-logo-img {
-  height: 24px;
+  height: 30px;
   width: auto;
   flex-shrink: 0;
 }
 
-.studio-brand-link strong {
-  display: block;
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  color: var(--ink-primary);
-  white-space: nowrap;
-}
-
 .studio-brand-link span {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   color: var(--gold-deep);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .studio-sidebar-close {
@@ -4010,12 +4001,13 @@ a.contact-detail-card:hover { border-color: var(--gold-mid); }
 
 .studio-wordmark {
   font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
-  font-size: 2.35rem;
+  font-size: clamp(1.55rem, 2.5vw, 2.15rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   margin: 0;
   color: var(--ink-primary);
   line-height: 1;
+  white-space: nowrap;
 }
 
 .wordmark-dot {
