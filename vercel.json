@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://rashi-dhindra.onrender.com/api/:path*" },
+    { "source": "/sitemap.xml", "destination": "https://rashi-dhindra.onrender.com/sitemap.xml" },
+    { "source": "/sitemap-pages.xml", "destination": "https://rashi-dhindra.onrender.com/sitemap-pages.xml" },
+    { "source": "/sitemap-blog.xml", "destination": "https://rashi-dhindra.onrender.com/sitemap-blog.xml" },
+    { "source": "/robots.txt", "destination": "https://rashi-dhindra.onrender.com/robots.txt" },
+    { "source": "/p/:slug*", "destination": "https://rashi-dhindra.onrender.com/p/:slug*" },
+    { "source": "/blog/:slug*", "destination": "https://rashi-dhindra.onrender.com/blog/:slug*" }
+  ]
+}
