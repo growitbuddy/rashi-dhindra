@@ -3,15 +3,19 @@ services:
     name: rashi-dhingra-coaching
     runtime: node
     plan: free
-    buildCommand: node scripts/verify_platform.mjs
+    buildCommand: npm install && DATABASE_URL="" node scripts/verify_platform.mjs
     startCommand: node server.mjs
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
         value: 22.18.0
+      - key: DATABASE_URL
+        sync: false
       - key: AUTH_SECRET
         generateValue: true
       - key: ADMIN_EMAIL
         value: hello@therashidhingra.com
       - key: ADMIN_PASSWORD
         value: RashiCoach@2026
+      - key: CORS_ORIGIN
+        value: "*"

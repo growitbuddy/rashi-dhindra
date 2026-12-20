@@ -28,7 +28,6 @@ export function scoreSeoContent({ title = '', seoTitle = '', seoDescription = ''
   const checks = [];
   let score = 0;
 
-  // 1. SEO Title length (ideal 35-65)
   const titleLen = effectiveTitle.length;
   const titleGood = titleLen >= 35 && titleLen <= 65;
   checks.push({
@@ -39,7 +38,6 @@ export function scoreSeoContent({ title = '', seoTitle = '', seoDescription = ''
   if (titleGood) score += 18;
   else if (titleLen >= 20) score += 9;
 
-  // 2. Meta description length (ideal 120-160)
   const descLen = desc.length;
   const descGood = descLen >= 120 && descLen <= 165;
   checks.push({
@@ -50,7 +48,6 @@ export function scoreSeoContent({ title = '', seoTitle = '', seoDescription = ''
   if (descGood) score += 18;
   else if (descLen >= 60) score += 9;
 
-  // 3. Focus keyword in title & intro
   if (kw) {
     const inTitle = effectiveTitle.toLowerCase().includes(kw);
     const intro = plain.slice(0, 350).toLowerCase();
@@ -66,18 +63,15 @@ export function scoreSeoContent({ title = '', seoTitle = '', seoDescription = ''
     checks.push({ label: 'Focus keyword configured', ok: false, value: 'Not set' });
   }
 
-  // 4. Headings & Structure (H2/H3)
   const hasH2 = /<h2[\s>]/i.test(content || '');
   checks.push({ label: 'Structured H2 subheadings used', ok: hasH2, value: hasH2 ? 'Present' : 'Add H2 sections' });
   if (hasH2) score += 10;
 
-  // 5. Word count & readability
   const goodLength = wordCount >= 180;
   checks.push({ label: 'Article depth (180+ words recommended)', ok: goodLength, value: `${wordCount} words` });
   if (goodLength) score += 10;
   else if (wordCount >= 80) score += 5;
 
-  // 6. Social / OG image
   const hasImage = Boolean(ogImage && ogImage.trim());
   checks.push({ label: 'Featured / OG Image set', ok: hasImage, value: hasImage ? 'Set' : 'Missing' });
   if (hasImage) score += 6;
@@ -109,15 +103,14 @@ function escapeXml(str) {
     .replace(/"/g, '&quot;');
 }
 
-export function getPublicOrigin(req, db) {
-  const globalSeo = getSection(db, 'seo-global', {});
+export function getPublicOrigin(req) {
   const host = req?.headers?.host;
   if (host) {
     const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
     const proto = forwardedProto || (host.includes('localhost') || host.startsWith('127.') ? 'http' : 'https');
     return `${proto}://${host}`;
   }
-  return (globalSeo.siteUrl || 'https://therashidhingra.com').replace(/\/+$/, '');
+  return 'https://therashidhingra.com';
 }
 
 export function buildSitemapIndexXml(origin) {
@@ -135,8 +128,8 @@ export function buildSitemapIndexXml(origin) {
 </sitemapindex>`;
 }
 
-export function buildPagesSitemapXml(db, origin) {
-  const globalSeo = getSection(db, 'seo-global', { siteIndexable: true });
+export async function buildPagesSitemapXml(db, origin) {
+  const globalSeo = await getSection(db, 'seo-global', { siteIndexable: true });
   if (globalSeo.siteIndexable === false) {
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`;
   }
@@ -157,7 +150,7 @@ export function buildPagesSitemapXml(db, origin) {
   const urls = [];
 
   for (const r of staticRoutes) {
-    const seo = getSection(db, `seo:${r.slug}`, { index: true, sitemap: true });
+    const seo = await getSection(db, `seo:${r.slug}`, { index: true, sitemap: true });
     if (seo.index === false || seo.sitemap === false) continue;
     urls.push({
       loc: `${origin}${r.path}`,
@@ -166,10 +159,10 @@ export function buildPagesSitemapXml(db, origin) {
     });
   }
 
-  const cms = getSection(db, 'cms-pages', { pages: [] });
+  const cms = await getSection(db, 'cms-pages', { pages: [] });
   for (const p of cms.pages || []) {
     if (p.status !== 'published') continue;
-    const seo = getSection(db, `seo:${p.slug}`, { index: true, sitemap: true });
+    const seo = await getSection(db, `seo:${p.slug}`, { index: true, sitemap: true });
     if (seo.index === false || seo.sitemap === false) continue;
     urls.push({
       loc: `${origin}/p/${encodeURIComponent(p.slug)}`,
@@ -194,12 +187,12 @@ ${items}
 </urlset>`;
 }
 
-export function buildBlogSitemapXml(db, origin) {
-  const globalSeo = getSection(db, 'seo-global', { siteIndexable: true });
+export async function buildBlogSitemapXml(db, origin) {
+  const globalSeo = await getSection(db, 'seo-global', { siteIndexable: true });
   if (globalSeo.siteIndexable === false) {
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`;
   }
-  const blogData = getSection(db, 'blog', { posts: [] });
+  const blogData = await getSection(db, 'blog', { posts: [] });
   const today = new Date().toISOString().slice(0, 10);
   const items = (blogData.posts || [])
     .filter((p) => p.status === 'published')
@@ -220,8 +213,8 @@ ${items}
 </urlset>`;
 }
 
-export function buildRobotsTxt(db, origin) {
-  const globalSeo = getSection(db, 'seo-global', { siteIndexable: true });
+export async function buildRobotsTxt(db, origin) {
+  const globalSeo = await getSection(db, 'seo-global', { siteIndexable: true });
   if (globalSeo.siteIndexable === false) {
     return `User-agent: *\nDisallow: /\n`;
   }

@@ -12,6 +12,10 @@ for (const ext of ['', '-wal', '-shm']) {
 
 process.env.DB_PATH = TEST_DB;
 process.env.NO_LISTEN = '1';
+process.env.NO_DOTENV = '1';
+if (!process.env.VERIFY_NEON) {
+  process.env.DATABASE_URL = '';
+}
 
 const { server } = await import('../server.mjs');
 
@@ -272,7 +276,8 @@ try {
   server.close();
   try {
     const { getDb } = await import('../server/db.mjs');
-    getDb().close();
+    const db = await getDb();
+    await db.close();
   } catch {}
   for (const ext of ['', '-wal', '-shm']) {
     try {

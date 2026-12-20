@@ -1,28 +1,133 @@
-import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
+import pg from 'pg';
 import { hashPassword } from './auth.mjs';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
-const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, 'rashi.db');
 
 let dbInstance = null;
+let initPromise = null;
 
-export function getDb() {
-  if (dbInstance) return dbInstance;
-  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-  dbInstance = new DatabaseSync(DB_PATH);
-  dbInstance.exec('PRAGMA journal_mode = WAL;');
-  dbInstance.exec('PRAGMA foreign_keys = ON;');
-  initSchema(dbInstance);
-  seedDefaults(dbInstance);
-  return dbInstance;
+function toPgSql(sql) {
+  let idx = 0;
+  let inSingleQuote = false;
+  let out = '';
+  for (let i = 0; i < sql.length; i += 1) {
+    const ch = sql[i];
+    if (ch === "'" && sql[i - 1] !== '\\') {
+      inSingleQuote = !inSingleQuote;
+      out += ch;
+    } else if (ch === '?' && !inSingleQuote) {
+      idx += 1;
+      out += `$${idx}`;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
 }
 
-function initSchema(db) {
-  db.exec(`
+export function isUniqueViolation(err) {
+  return err?.code === '23505' || String(err?.message || '').includes('UNIQUE');
+}
+
+function createPgAdapter(connectionString) {
+  const cleanUrl = connectionString.replace(/[?&]channel_binding=[^&]+/gi, (m, offset, str) => {
+    const rest = str.slice(offset + m.length);
+    return m.startsWith('?') && rest.startsWith('&') ? '?' : '';
+  }).replace(/\?&/, '?').replace(/\?$/, '');
+
+  const pool = new pg.Pool({
+    connectionString: cleanUrl,
+    ssl: cleanUrl.includes('localhost') || cleanUrl.includes('127.0.0.1') ? false : { rejectUnauthorized: false },
+    max: 10,
+  });
+
+  return {
+    isPg: true,
+    async exec(sql) {
+      await pool.query(sql);
+    },
+    async get(sql, params = []) {
+      const res = await pool.query(toPgSql(sql), params);
+      return res.rows[0] || null;
+    },
+    async all(sql, params = []) {
+      const res = await pool.query(toPgSql(sql), params);
+      return res.rows;
+    },
+    async run(sql, params = []) {
+      return pool.query(toPgSql(sql), params);
+    },
+    async insert(sql, params = []) {
+      const withReturning = /\bRETURNING\b/i.test(sql) ? sql : `${sql.trim().replace(/;$/, '')} RETURNING id`;
+      const res = await pool.query(toPgSql(withReturning), params);
+      return { lastInsertRowid: Number(res.rows[0]?.id || 0) };
+    },
+    async close() {
+      await pool.end();
+      dbInstance = null;
+      initPromise = null;
+    },
+  };
+}
+
+async function createSqliteAdapter(dbPath) {
+  const { DatabaseSync } = await import('node:sqlite');
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  const sqlite = new DatabaseSync(dbPath);
+  sqlite.exec('PRAGMA journal_mode = WAL;');
+  sqlite.exec('PRAGMA foreign_keys = ON;');
+
+  return {
+    isPg: false,
+    async exec(sql) {
+      sqlite.exec(sql);
+    },
+    async get(sql, params = []) {
+      return sqlite.prepare(sql).get(...params) || null;
+    },
+    async all(sql, params = []) {
+      return sqlite.prepare(sql).all(...params);
+    },
+    async run(sql, params = []) {
+      return sqlite.prepare(sql).run(...params);
+    },
+    async insert(sql, params = []) {
+      const info = sqlite.prepare(sql).run(...params);
+      return { lastInsertRowid: Number(info.lastInsertRowid) };
+    },
+    async close() {
+      sqlite.close();
+      dbInstance = null;
+      initPromise = null;
+    },
+  };
+}
+
+export async function getDb() {
+  if (dbInstance) return dbInstance;
+  if (initPromise) return initPromise;
+
+  initPromise = (async () => {
+    const databaseUrl = (process.env.DATABASE_URL || '').trim();
+    const adapter = databaseUrl
+      ? createPgAdapter(databaseUrl)
+      : await createSqliteAdapter(process.env.DB_PATH || path.join(DATA_DIR, 'rashi.db'));
+    await initSchema(adapter);
+    await seedDefaults(adapter);
+    dbInstance = adapter;
+    return adapter;
+  })();
+
+  return initPromise;
+}
+
+async function initSchema(db) {
+  const idCol = db.isPg ? 'SERIAL PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+  await db.exec(`
     CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idCol},
       customer_id TEXT UNIQUE NOT NULL,
       name TEXT NOT NULL,
       email TEXT UNIQUE NOT NULL,
@@ -49,7 +154,7 @@ function initSchema(db) {
     );
 
     CREATE TABLE IF NOT EXISTS appointments (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idCol},
       booking_code TEXT UNIQUE NOT NULL,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       customer_id TEXT NOT NULL,
@@ -81,7 +186,7 @@ function initSchema(db) {
       WHERE status IN ('Pending', 'Approved', 'Completed');
 
     CREATE TABLE IF NOT EXISTS leads (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idCol},
       type TEXT NOT NULL,
       name TEXT NOT NULL DEFAULT '',
       email TEXT NOT NULL DEFAULT '',
@@ -115,7 +220,7 @@ function initSchema(db) {
     );
 
     CREATE TABLE IF NOT EXISTS admin_action_logs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idCol},
       admin_email TEXT NOT NULL,
       action TEXT NOT NULL,
       target_type TEXT NOT NULL,
@@ -161,50 +266,47 @@ export function computeApprovalWindow(appointmentDateYmd, windowDays = 4) {
   };
 }
 
-export function generateNextCustomerId(db) {
-  const row = db
-    .prepare("SELECT customer_id FROM users WHERE customer_id LIKE 'RD-%' ORDER BY id DESC LIMIT 1")
-    .get();
+export async function generateNextCustomerId(db) {
+  const row = await db.get("SELECT customer_id FROM users WHERE customer_id LIKE 'RD-%' ORDER BY id DESC LIMIT 1");
   if (!row || !row.customer_id) return 'RD-1001';
   const num = parseInt(row.customer_id.replace('RD-', ''), 10);
   const next = Number.isFinite(num) ? Math.max(num + 1, 1001) : 1001;
   return `RD-${next}`;
 }
 
-export function seedDefaults(db) {
+export async function seedDefaults(db) {
   const ts = nowIso();
 
   // 1. Seed Coach/Admin user & Demo Client user
   const adminEmail = (process.env.ADMIN_EMAIL || 'hello@therashidhingra.com').toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || 'RashiCoach@2026';
-  const existingAdmin = db.prepare('SELECT id FROM users WHERE email = ?').get(adminEmail);
+  const existingAdmin = await db.get('SELECT id FROM users WHERE email = ?', [adminEmail]);
   if (!existingAdmin) {
-    db.prepare(
+    await db.run(
       `INSERT INTO users (customer_id, name, email, phone, city, goals_summary, password_hash, role, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'admin', ?, ?)`
-    ).run(
-      'RD-ADMIN',
-      'Rashi Dhingra',
-      adminEmail,
-      '+91 7065012125',
-      'New Delhi',
-      'Coach & Founder Account',
-      hashPassword(adminPassword),
-      ts,
-      ts
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'admin', ?, ?)`,
+      [
+        'RD-ADMIN',
+        'Rashi Dhingra',
+        adminEmail,
+        '+91 7065012125',
+        'New Delhi',
+        'Coach & Founder Account',
+        hashPassword(adminPassword),
+        ts,
+        ts,
+      ]
     );
   }
 
   const demoEmail = 'ananya.demo@client.com';
-  let demoClient = db.prepare('SELECT id, customer_id FROM users WHERE email = ?').get(demoEmail);
+  let demoClient = await db.get('SELECT id, customer_id FROM users WHERE email = ?', [demoEmail]);
   if (!demoClient) {
-    const cid = generateNextCustomerId(db);
-    const info = db
-      .prepare(
-        `INSERT INTO users (customer_id, name, email, phone, city, goals_summary, password_hash, role, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'client', ?, ?)`
-      )
-      .run(
+    const cid = await generateNextCustomerId(db);
+    const info = await db.insert(
+      `INSERT INTO users (customer_id, name, email, phone, city, goals_summary, password_hash, role, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'client', ?, ?)`,
+      [
         cid,
         'Ananya Verma',
         demoEmail,
@@ -213,13 +315,14 @@ export function seedDefaults(db) {
         'Build calm leadership boundaries and stop feeling guilty when saying no at work and home.',
         hashPassword('ClientDemo@2026'),
         ts,
-        ts
-      );
+        ts,
+      ]
+    );
     demoClient = { id: Number(info.lastInsertRowid), customer_id: cid };
   }
 
   // 2. Coach availability, packages, and configurable questionnaire schema
-  const existingAvail = db.prepare('SELECT id FROM coach_availability WHERE id = 1').get();
+  const existingAvail = await db.get('SELECT id FROM coach_availability WHERE id = 1');
   if (!existingAvail) {
     const weeklySlots = {
       1: ['10:00 AM', '11:30 AM', '04:00 PM', '06:00 PM'],
@@ -294,25 +397,26 @@ export function seedDefaults(db) {
         placeholder: 'Optional context on past therapy/coaching or sensitive topics you want to pace gently.',
       },
     ];
-    db.prepare(
+    await db.run(
       `INSERT INTO coach_availability
        (id, timezone, slot_duration_mins, min_notice_hours, approval_window_days, weekly_slots_json, blocked_dates_json, packages_json, questionnaire_fields_json, updated_at)
-       VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(
-      'Asia/Kolkata (IST)',
-      60,
-      12,
-      4,
-      JSON.stringify(weeklySlots),
-      JSON.stringify([]),
-      JSON.stringify(packages),
-      JSON.stringify(questionnaireFields),
-      ts
+       VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        'Asia/Kolkata (IST)',
+        60,
+        12,
+        4,
+        JSON.stringify(weeklySlots),
+        JSON.stringify([]),
+        JSON.stringify(packages),
+        JSON.stringify(questionnaireFields),
+        ts,
+      ]
     );
   }
 
   // 3. Seed Demo Appointments showcasing Completed, Approved (with Meeting Link), and Pending (4-day window)
-  const apptCount = db.prepare('SELECT COUNT(*) as c FROM appointments').get().c;
+  const apptCount = Number((await db.get('SELECT COUNT(*) as c FROM appointments')).c || 0);
   if (apptCount === 0 && demoClient) {
     const pastDate = addDaysYmd(-5);
     const soonDate = addDaysYmd(2);
@@ -321,11 +425,11 @@ export function seedDefaults(db) {
     const soonWin = computeApprovalWindow(soonDate, 4);
     const futureWin = computeApprovalWindow(futureDate, 4);
 
-    db.prepare(
-      `INSERT INTO appointments
+    const apptSql = `INSERT INTO appointments
        (booking_code, user_id, customer_id, service_type, package_name, appointment_date, time_slot, duration_mins, status, approval_opens_at, approval_note, payment_status, payment_amount, payment_currency, payment_method, payment_ref, meeting_link, questionnaire_json, client_feedback, client_rating, coach_goals_progress, private_coach_notes, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+    await db.run(apptSql, [
       'BK-2026-01',
       demoClient.id,
       demoClient.customer_id,
@@ -354,14 +458,10 @@ export function seedDefaults(db) {
       'Action Points: 1) Keep a 2-sentence polite decline script ready. 2) 15-minute screen-free wind-down at 9:30 PM for 7 days.',
       'CONFIDENTIAL COACH NOTE: Client carries strong perfectionist conditioning from early career; keep pacing compassionate before introducing deeper family boundary exercises.',
       ts,
-      ts
-    );
+      ts,
+    ]);
 
-    db.prepare(
-      `INSERT INTO appointments
-       (booking_code, user_id, customer_id, service_type, package_name, appointment_date, time_slot, duration_mins, status, approval_opens_at, approval_note, payment_status, payment_amount, payment_currency, payment_method, payment_ref, meeting_link, questionnaire_json, client_feedback, client_rating, coach_goals_progress, private_coach_notes, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(
+    await db.run(apptSql, [
       'BK-2026-02',
       demoClient.id,
       demoClient.customer_id,
@@ -390,14 +490,10 @@ export function seedDefaults(db) {
       'Goal in focus: Practising grounded pause before answering tough stakeholder questions.',
       'CONFIDENTIAL COACH NOTE: Check how sleep boundary held before leadership role-play.',
       ts,
-      ts
-    );
+      ts,
+    ]);
 
-    db.prepare(
-      `INSERT INTO appointments
-       (booking_code, user_id, customer_id, service_type, package_name, appointment_date, time_slot, duration_mins, status, approval_opens_at, approval_note, payment_status, payment_amount, payment_currency, payment_method, payment_ref, meeting_link, questionnaire_json, client_feedback, client_rating, coach_goals_progress, private_coach_notes, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(
+    await db.run(apptSql, [
       'BK-2026-03',
       demoClient.id,
       demoClient.customer_id,
@@ -421,12 +517,12 @@ export function seedDefaults(db) {
       '',
       '',
       ts,
-      ts
-    );
+      ts,
+    ]);
   }
 
   // 4. Seed Blogs in site_content (adapted cleanly for Rashi Dhingra, zero en/em dashes)
-  upsertSectionIfMissing(db, 'blog', {
+  await upsertSectionIfMissing(db, 'blog', {
     posts: [
       {
         id: '101',
@@ -480,7 +576,7 @@ export function seedDefaults(db) {
   });
 
   // 5. Seed Dynamic CMS Pages (including Privacy Policy & Terms from PDF p.3!)
-  upsertSectionIfMissing(db, 'cms-pages', {
+  await upsertSectionIfMissing(db, 'cms-pages', {
     pages: [
       {
         id: 'pg-privacy',
@@ -490,7 +586,7 @@ export function seedDefaults(db) {
         category: 'Trust & Legal',
         status: 'published',
         showInNav: false,
-        content: `<h2>1. Your Privacy Comes First</h2><p>Every detail you share during registration, appointment booking, pre-session questionnaires, and coaching conversations is treated with strict confidentiality.</p><h2>2. What We Collect</h2><p>We store your name, contact email, phone number, generated Customer ID, selected session dates, payment status, and questionnaire responses solely to deliver your coaching experience.</p><h2>3. Separation of Coach Records</h2><p>Your feedback and shared action points appear in your Client Portal. Private coach preparation notes remain visible only to Rashi Dhingra and are never exposed to other clients or third parties.</p><h2>4. Contact for Data Requests</h2><p>For updates or deletion requests, email connect@therashidhingra.com or reach support via your portal.</p>`,
+        content: `<h2>1. Your Privacy Comes First</h2><p>Every detail you share during registration, appointment booking, pre-session questionnaires, and coaching conversations is treated with strict confidentiality.</p><h2>2. What We Collect</h2><p>We store your name, contact email, phone number, generated Customer ID, selected session dates, payment status, and questionnaire responses solely to deliver your coaching experience.</p><h2>3. Separation of Coach Records</h2><p>Your feedback and shared action points appear in your Client Portal. Private coach preparation notes remain visible only to Rashi Dhingra and are never exposed to other clients or third parties.</p><h2>4. Contact for Data Requests</h2><p>For updates or deletion requests, email hello@therashidhingra.com or reach support via your portal.</p>`,
         seoTitle: 'Privacy Policy | Rashi Dhingra Life Coaching',
         seoDescription: 'Read how Rashi Dhingra protects your personal details, booking records, and confidential coaching data.',
         updatedAt: ts,
@@ -512,7 +608,7 @@ export function seedDefaults(db) {
   });
 
   // 6. Seed Global & Per-Page SEO metadata (matching GrowitBuddy schema)
-  upsertSectionIfMissing(db, 'seo-global', {
+  await upsertSectionIfMissing(db, 'seo-global', {
     siteIndexable: true,
     siteName: 'Rashi Dhingra Life Coaching',
     siteUrl: 'https://therashidhingra.com',
@@ -534,7 +630,7 @@ export function seedDefaults(db) {
   ];
 
   for (const [slug, title, description] of defaultSeoPages) {
-    upsertSectionIfMissing(db, `seo:${slug}`, {
+    await upsertSectionIfMissing(db, `seo:${slug}`, {
       slug,
       title,
       description,
@@ -548,38 +644,39 @@ export function seedDefaults(db) {
   }
 
   // 7. Seed sample leads if empty
-  const leadCount = db.prepare('SELECT COUNT(*) as c FROM leads').get().c;
+  const leadCount = Number((await db.get('SELECT COUNT(*) as c FROM leads')).c || 0);
   if (leadCount === 0) {
-    db.prepare(
+    await db.run(
       `INSERT INTO leads (type, name, email, phone, interest, data_json, status, notes, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(
-      'clarity_check',
-      'Meera Kapoor',
-      'meera.kapoor@example.com',
-      '+91 9820112233',
-      'Calm & Clarity Focus',
-      JSON.stringify({ summary: 'Feels torn between career pace and family expectations' }),
-      'new',
-      'Completed clarity check from homepage.',
-      ts
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        'clarity_check',
+        'Meera Kapoor',
+        'meera.kapoor@example.com',
+        '+91 9820112233',
+        'Calm & Clarity Focus',
+        JSON.stringify({ summary: 'Feels torn between career pace and family expectations' }),
+        'new',
+        'Completed clarity check from homepage.',
+        ts,
+      ]
     );
   }
 }
 
-function upsertSectionIfMissing(db, section, data) {
-  const row = db.prepare('SELECT section FROM site_content WHERE section = ?').get(section);
+async function upsertSectionIfMissing(db, section, data) {
+  const row = await db.get('SELECT section FROM site_content WHERE section = ?', [section]);
   if (!row) {
-    db.prepare('INSERT INTO site_content (section, data_json, updated_at) VALUES (?, ?, ?)').run(
+    await db.run('INSERT INTO site_content (section, data_json, updated_at) VALUES (?, ?, ?)', [
       section,
       JSON.stringify(data),
-      nowIso()
-    );
+      nowIso(),
+    ]);
   }
 }
 
-export function getSection(db, section, fallback = {}) {
-  const row = db.prepare('SELECT data_json FROM site_content WHERE section = ?').get(section);
+export async function getSection(db, section, fallback = {}) {
+  const row = await db.get('SELECT data_json FROM site_content WHERE section = ?', [section]);
   if (!row) return fallback;
   try {
     return JSON.parse(row.data_json);
@@ -588,11 +685,12 @@ export function getSection(db, section, fallback = {}) {
   }
 }
 
-export function saveSection(db, section, data) {
+export async function saveSection(db, section, data) {
   const ts = nowIso();
-  db.prepare(
+  await db.run(
     `INSERT INTO site_content (section, data_json, updated_at) VALUES (?, ?, ?)
-     ON CONFLICT(section) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at`
-  ).run(section, JSON.stringify(data), ts);
+     ON CONFLICT(section) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at`,
+    [section, JSON.stringify(data), ts]
+  );
   return data;
 }
