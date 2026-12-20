@@ -1,11 +1,22 @@
 {
+  "outputDirectory": ".",
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://rashi-dhindra.onrender.com/api/:path*" },
     { "source": "/sitemap.xml", "destination": "https://rashi-dhindra.onrender.com/sitemap.xml" },
     { "source": "/sitemap-pages.xml", "destination": "https://rashi-dhindra.onrender.com/sitemap-pages.xml" },
     { "source": "/sitemap-blog.xml", "destination": "https://rashi-dhindra.onrender.com/sitemap-blog.xml" },
     { "source": "/robots.txt", "destination": "https://rashi-dhindra.onrender.com/robots.txt" },
-    { "source": "/p/:slug*", "destination": "https://rashi-dhindra.onrender.com/p/:slug*" },
-    { "source": "/blog/:slug*", "destination": "https://rashi-dhindra.onrender.com/blog/:slug*" }
+    { "source": "/p/:slug*", "destination": "/page.html" },
+    { "source": "/blog/:slug*", "destination": "/blog.html" },
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/coaching", "destination": "/coaching.html" },
+    { "source": "/booking", "destination": "/booking.html" },
+    { "source": "/blog", "destination": "/blog.html" },
+    { "source": "/portal", "destination": "/portal.html" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/clarity-check", "destination": "/clarity-check.html" },
+    { "source": "/stories", "destination": "/stories.html" },
+    { "source": "/faqs", "destination": "/faqs.html" },
+    { "source": "/contact", "destination": "/contact.html" }
   ]
 }
