@@ -175,7 +175,7 @@ export function seedDefaults(db) {
   const ts = nowIso();
 
   // 1. Seed Coach/Admin user & Demo Client user
-  const adminEmail = (process.env.ADMIN_EMAIL || 'coach@therashidhingra.com').toLowerCase();
+  const adminEmail = (process.env.ADMIN_EMAIL || 'hello@therashidhingra.com').toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || 'RashiCoach@2026';
   const existingAdmin = db.prepare('SELECT id FROM users WHERE email = ?').get(adminEmail);
   if (!existingAdmin) {

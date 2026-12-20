@@ -482,7 +482,7 @@
     });
 
     document.getElementById('fillDemoAdminBtn').addEventListener('click', () => {
-      document.getElementById('adminEmail').value = 'coach@therashidhingra.com';
+      document.getElementById('adminEmail').value = 'hello@therashidhingra.com';
       document.getElementById('adminPassword').value = 'RashiCoach@2026';
     });
 

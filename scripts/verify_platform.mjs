@@ -175,7 +175,7 @@ try {
   // 7. Admin Approval, Meeting Link, and Private Coach Notes Isolation
   const adminLogin = await req(baseUrl, '/api/admin/login', {
     method: 'POST',
-    body: JSON.stringify({ email: 'coach@therashidhingra.com', password: process.env.ADMIN_PASSWORD || 'RashiCoach@2026' }),
+    body: JSON.stringify({ email: 'hello@therashidhingra.com', password: process.env.ADMIN_PASSWORD || 'RashiCoach@2026' }),
   });
   assert.equal(adminLogin.status, 200);
   const adminHeaders = { Authorization: `Bearer ${adminLogin.json.token}` };

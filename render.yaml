@@ -12,6 +12,6 @@ services:
       - key: AUTH_SECRET
         generateValue: true
       - key: ADMIN_EMAIL
-        value: coach@therashidhingra.com
+        value: hello@therashidhingra.com
       - key: ADMIN_PASSWORD
         value: RashiCoach@2026
